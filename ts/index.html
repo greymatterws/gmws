@@ -207,28 +207,13 @@ footer p+p{margin-top:5px}
 </header>
 
 <main>
-  <form class="card" id="signin" novalidate>
+  <form class="card" id="signin" method="post" action="https://tesseract.greymatterws.com/login" novalidate>
     <h1>Sign in</h1>
     <p class="lede">Planning workspace for authorized users.</p>
 
     <div class="field">
       <label for="email">Email</label>
-      <div class="input"><input id="email" name="email" type="email" autocomplete="username" inputmode="email" placeholder="name@greymatterws.com" required></div>
-    </div>
-
-    <div class="field">
-      <label for="password">Password</label>
-      <div class="input">
-        <input id="password" name="password" type="password" autocomplete="current-password" required>
-        <button class="peek" type="button" id="peek" aria-label="Show password" aria-pressed="false">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 12s3.5-6.5 9.5-6.5S21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="2.8"/></svg>
-        </button>
-      </div>
-    </div>
-
-    <div class="row">
-      <label><input type="checkbox" id="keep"> Keep me signed in</label>
-      <a href="#" id="forgot">Forgot password?</a>
+      <div class="input"><input id="email" name="login_hint" type="email" autocomplete="username" inputmode="email" placeholder="name@greymatterws.com" required></div>
     </div>
 
     <button class="go" type="submit"><span>Log in</span></button>
@@ -260,31 +245,6 @@ footer p+p{margin-top:5px}
     const dark = root.dataset.mode !== 'dark';
     setMode(dark);
     try { localStorage.setItem('tesseract-mode', dark ? 'dark' : 'light'); } catch (e) {}
-  });
-
-  /* ---------- sign-in (preview only) ---------- */
-  const form = document.getElementById('signin');
-  const note = document.getElementById('note');
-  const pw = document.getElementById('password');
-  const peek = document.getElementById('peek');
-  peek.addEventListener('click', () => {
-    const show = pw.type === 'password';
-    pw.type = show ? 'text' : 'password';
-    peek.setAttribute('aria-pressed', String(show));
-    peek.setAttribute('aria-label', show ? 'Hide password' : 'Show password');
-  });
-  form.addEventListener('submit', e => {
-    e.preventDefault();
-    const email = document.getElementById('email');
-    note.className = 'note';
-    if (!email.value.trim() || !email.checkValidity()) { note.classList.add('err'); note.textContent = 'Enter a valid email address.'; email.focus(); return; }
-    if (!pw.value) { note.classList.add('err'); note.textContent = 'Enter your password.'; pw.focus(); return; }
-    note.textContent = 'Preview only. Sign-in isn’t connected yet.';
-  });
-  document.getElementById('forgot').addEventListener('click', e => {
-    e.preventDefault();
-    note.className = 'note';
-    note.textContent = 'Password resets aren’t connected in this preview.';
   });
 
   /* ---------- diamond → atoms → tesseract ---------- */
