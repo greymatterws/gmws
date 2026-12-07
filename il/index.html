@@ -308,10 +308,12 @@
 
   <footer>
     <p>Interlink™ is a trademark of GM Wealth Strategies LLC, d/b/a Grey Matter Wealth Strategies, and is the firm's secure client document portal. Access is limited to authorized clients; activity may be logged.</p>
-    <p>© 2026 GM Wealth Strategies LLC. All rights reserved.</p>
+    <p>© <span id="year">2026</span> GM Wealth Strategies LLC. All rights reserved.</p>
   </footer>
 
 <script>
+/* The year sets itself. */
+document.getElementById("year").textContent = new Date().getFullYear();
 (function () {
   "use strict";
   var C = window.INTERLINK || {};

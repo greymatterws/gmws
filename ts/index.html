@@ -224,10 +224,12 @@ footer p+p{margin-top:5px}
 <footer>
   <p>Tesseract™ is a trademark of GM Wealth Strategies LLC, d/b/a Grey Matter Wealth Strategies. Access is limited to authorized users; activity may be logged.</p>
   <p>Tesseract provides information and calculations for discussion purposes only. It is not tax, legal, accounting or investment advice. Consult a qualified professional about your own situation before acting on any result.</p>
-  <p>© 2026 GM Wealth Strategies LLC. All rights reserved.</p>
+  <p>© <span id="year">2026</span> GM Wealth Strategies LLC. All rights reserved.</p>
 </footer>
 
 <script>
+/* The year sets itself. */
+document.getElementById("year").textContent = new Date().getFullYear();
 {
   /* ---------- light / dark ---------- */
   const root = document.documentElement;

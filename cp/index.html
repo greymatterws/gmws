@@ -160,8 +160,12 @@
   </main>
   <footer>
     <p>Investment advisory services are offered through GM Wealth Strategies LLC, d/b/a Grey Matter Wealth Strategies, a registered investment adviser. Registration does not imply a certain level of skill or training.</p>
-    <p>Brokerage and custody services are provided by Altruist Financial LLC, member FINRA/SIPC, which is not affiliated with Grey Matter Wealth Strategies. Investments opens Altruist’s secure website; Documents opens our secure client file portal; Planning opens Tesseract, our planning workspace.</p>
-    <p>© 2026 GM Wealth Strategies LLC. All rights reserved.</p>
+    <p>Brokerage and custody services are provided by Altruist Financial LLC, member FINRA/SIPC, which is not affiliated with Grey Matter Wealth Strategies. Investments opens Altruist’s secure website; Documents opens our secure client file portal; Planning opens Tesseract™, our planning workspace.</p>
+    <p>© <span id="year">2026</span> GM Wealth Strategies LLC. All rights reserved.</p>
   </footer>
+  <script>
+  /* The year sets itself. */
+  document.getElementById("year").textContent = new Date().getFullYear();
+  </script>
 </body>
 </html>
