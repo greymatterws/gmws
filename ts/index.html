@@ -6,8 +6,9 @@
 <title>Tesseract · Sign in</title>
 <meta name="robots" content="noindex">
 <meta name="theme-color" content="#D7D6D3">
-<link rel="icon" type="image/png" sizes="32x32" href="/cp/assets/favicon-32.png">
-<link rel="apple-touch-icon" href="/cp/assets/apple-touch-icon.png">
+<link rel="icon" href="/ts/assets/favicon.ico?v=k19" sizes="32x32">
+<link rel="icon" href="/ts/assets/favicon.svg?v=k19" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/ts/assets/apple-touch-icon.png?v=k19">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif&display=swap" rel="stylesheet">
@@ -117,10 +118,11 @@ canvas#tess{
 }
 header,main,footer{position:relative;z-index:1}
 
-.lockup{display:inline-flex;flex-direction:column;color:var(--ink);text-decoration:none}
-.lockup .name{font-size:48px;line-height:.96;letter-spacing:.01em;white-space:nowrap}
-.lockup .rule{height:1px;background:var(--ink);margin:8px 0 7px}
-.lockup .sub{font-size:12.4px;line-height:1;letter-spacing:.12em;margin-right:-.12em;white-space:nowrap}
+.lockup{display:inline-flex;flex-direction:column;color:var(--ink);text-decoration:none;vertical-align:top}
+.lockup .logo{display:block;height:74px;width:auto}
+.lockup .logo-dark{display:none}
+:root[data-mode=dark] .lockup .logo-light{display:none}
+:root[data-mode=dark] .lockup .logo-dark{display:block}
 .lockup:focus-visible{outline:1.5px solid var(--ink);outline-offset:8px}
 
 main{align-self:center;width:100%;max-width:380px}
@@ -173,8 +175,7 @@ footer p+p{margin-top:5px}
 @media (max-width:520px){#modeLabel{display:none}.mode{top:8px;right:8px}.back{top:8px;left:8px}body{padding-top:62px}}
 @media (max-width:420px){
   body{padding:36px 14px 22px;gap:26px}
-  .lockup .name{font-size:42px}
-  .lockup .sub{font-size:10.85px}
+  .lockup .logo{height:67px}
   .card{padding:26px 20px 22px}
   body{padding-top:62px}
   footer{font-size:11px}
@@ -200,9 +201,8 @@ footer p+p{margin-top:5px}
 
 <header>
   <a class="lockup" href="https://greymatterws.com/cp/" aria-label="Tesseract, Grey Matter Wealth Strategies — back to Client Portal">
-    <span class="name" aria-hidden="true">TESSERACT</span>
-    <span class="rule" aria-hidden="true"></span>
-    <span class="sub" aria-hidden="true">GREY MATTER WEALTH STRATEGIES</span>
+    <img class="logo logo-light" src="/ts/assets/logo-navy.svg" alt="" width="689" height="190">
+    <img class="logo logo-dark" src="/ts/assets/logo-g3.svg" alt="" width="689" height="190">
   </a>
 </header>
 
