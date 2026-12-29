@@ -108,7 +108,7 @@ body{
   min-height:100vh;min-height:100dvh;
   background:radial-gradient(120% 90% at 50% 38%, var(--ground-lift) 0%, var(--ground) 48%, var(--ground-deep) 100%);
   color:var(--ink);font-family:var(--serif);-webkit-font-smoothing:antialiased;
-  display:grid;grid-template-rows:auto 1fr auto;justify-items:center;gap:32px;
+  display:grid;grid-template-rows:1fr auto;justify-items:center;gap:32px;
   padding:44px 24px 26px;position:relative;overflow:hidden;
 }
 canvas#tess{
@@ -126,6 +126,8 @@ header,main,footer{position:relative;z-index:1}
 .lockup:focus-visible{outline:1.5px solid var(--ink);outline-offset:8px}
 
 main{align-self:center;width:100%;max-width:380px}
+/* The lockup sits right on top of the sign-in box. */
+main header{text-align:center;margin-bottom:22px}
 .card{
   background:var(--surface);border:1px solid var(--hair);border-radius:2px;
   padding:30px 28px 26px;
@@ -162,6 +164,8 @@ main{align-self:center;width:100%;max-width:380px}
 .go span{display:inline-block;padding-top:2px}
 .go:hover{background:var(--btn-hover);transform:translateY(-1px);box-shadow:0 0 0 1px rgba(15,22,31,.16), 0 14px 28px -16px rgba(0,0,0,.6)}
 .go:active{transform:none}
+/* Nothing to press until an email is typed in. */
+.go:disabled,.go:disabled:hover{cursor:not-allowed;opacity:.45;background:var(--btn);transform:none;box-shadow:0 0 0 1px rgba(15,22,31,.12)}
 .go:focus-visible{outline:1.5px solid var(--ink);outline-offset:4px}
 .note{font-family:var(--sans);font-size:13px;line-height:1.5;color:var(--muted);margin-top:14px;min-height:20px;text-align:center}
 .note.err{color:var(--err)}
@@ -199,14 +203,13 @@ footer p+p{margin-top:5px}
   </span></span>
 </button>
 
-<header>
-  <a class="lockup" href="https://greymatterws.com/cp/" aria-label="Tesseract, Grey Matter Wealth Strategies — back to Client Portal">
-    <img class="logo logo-light" src="/ts/assets/logo-navy.svg" alt="" width="689" height="190">
-    <img class="logo logo-dark" src="/ts/assets/logo-g3.svg" alt="" width="689" height="190">
-  </a>
-</header>
-
 <main>
+  <header>
+    <a class="lockup" href="https://greymatterws.com/cp/" aria-label="Tesseract, Grey Matter Wealth Strategies — back to Client Portal">
+      <img class="logo logo-light" src="/ts/assets/logo-navy.svg" alt="" width="689" height="190">
+      <img class="logo logo-dark" src="/ts/assets/logo-g3.svg" alt="" width="689" height="190">
+    </a>
+  </header>
   <form class="card" id="signin" method="post" action="https://tesseract.greymatterws.com/login" novalidate>
     <h1>Sign in</h1>
     <p class="lede">Planning workspace for authorized users.</p>
@@ -230,6 +233,17 @@ footer p+p{margin-top:5px}
 <script>
 /* The year sets itself. */
 document.getElementById("year").textContent = new Date().getFullYear();
+{
+  /* Log in can't be pressed until an email is typed in. */
+  const email = document.getElementById('email');
+  const go = document.querySelector('#signin .go');
+  const ready = () => { go.disabled = !(email.value.trim() && email.validity.valid); };
+  ['input', 'change', 'blur'].forEach(e => email.addEventListener(e, ready));
+  window.addEventListener('pageshow', ready);
+  setTimeout(ready, 400);   // a browser that fills the email in for you
+  document.getElementById('signin').addEventListener('submit', e => { ready(); if (go.disabled) e.preventDefault(); });
+  ready();
+}
 {
   /* ---------- light / dark ---------- */
   const root = document.documentElement;
