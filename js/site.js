@@ -240,4 +240,24 @@
       else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
     });
   })();
+
+  // ---------- About page contact form ----------
+  // Opens the visitor's email app with the message written and addressed to the firm.
+  // The address is put together here on submit, so it isn't printed anywhere on the site.
+  (function () {
+    var form = document.getElementById('contact-form');
+    var status = document.getElementById('contact-form-status');
+    if (!form) return;
+    form.addEventListener('submit', function (e) {
+      e.preventDefault();
+      var name = form.elements['name'].value.trim();
+      var email = form.elements['email'].value.trim();
+      var message = form.elements['message'].value.trim();
+      var to = ['info', 'greymatterws.com'].join(String.fromCharCode(64));
+      window.location.href = 'mailto:' + to
+        + '?subject=' + encodeURIComponent('New inquiry from ' + name)
+        + '&body=' + encodeURIComponent('Name: ' + name + '\nEmail: ' + email + '\n\n' + message);
+      if (status) status.textContent = 'Your message is ready in your email app. Press send there and it will reach us.';
+    });
+  })();
 })();
