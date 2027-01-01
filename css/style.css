@@ -16,7 +16,7 @@ html { scroll-behavior: smooth; overflow-anchor: none; }
 body {
   font-family: -apple-system, "Segoe UI", Arial, sans-serif;
   color: #0f161f;
-  background: #fff;
+  background: #0f161f; /* iPhone Safari paints the strip behind the clock with this */
   line-height: 1.5;
 }
 img { max-width: 100%; display: block; }
@@ -82,7 +82,7 @@ a:focus-visible, button:focus-visible { outline: 2px solid currentColor; outline
   padding: 20px 32px;
   color: #fff;
 }
-/* Ink behind the header: clear over the hero photo, solid once the hero has passed */
+/* Ink behind the header: clear at the very top, solid as soon as the page moves */
 .nav::before {
   content: "";
   position: absolute;
@@ -90,7 +90,7 @@ a:focus-visible, button:focus-visible { outline: 2px solid currentColor; outline
   z-index: -1;
   background: var(--ink);
   opacity: 0;
-  transition: opacity .5s var(--soft);
+  transition: opacity .25s var(--soft);
 }
 .nav.is-solid::before { opacity: 1; }
 /* Solid variant for pages with no dark hero image behind the nav */
@@ -431,7 +431,7 @@ a:focus-visible, button:focus-visible { outline: 2px solid currentColor; outline
 .stats-footnote { text-align: center; margin-top: 24px; font-size: 13px; color: #555; }
 
 /* FAQ */
-.faq { max-width: 900px; margin: 0 auto; padding: 100px 32px; }
+.faq { padding: 100px max(32px, calc(50% - 418px)); background: #fff; }
 .faq h2 { font-family: "Instrument Serif", Georgia, serif; font-size: clamp(28px, 4vw, 44px); text-align: center; margin-bottom: 48px; }
 .faq-cta-wrap { text-align: center; margin-top: 64px; }
 .faq-item { border-top: 1px solid #0f161f; }
@@ -538,6 +538,12 @@ a:focus-visible, button:focus-visible { outline: 2px solid currentColor; outline
   .footer-top { grid-template-columns: 1fr 1fr; }
   .footer-offices { flex-direction: column; }
   .stats-grid { grid-template-columns: 1fr; }
+  /* The photo melts up into the ink strip behind the phone's clock */
+  .hero-scrim {
+    background:
+      radial-gradient(ellipse 62% 46% at 50% 52%, rgba(24,19,15,.50), rgba(24,19,15,.30) 45%, rgba(24,19,15,0) 100%),
+      linear-gradient(to bottom, #0f161f 0, rgba(15,22,31,.60) 72px, rgba(15,22,31,.20) 28%, rgba(20,19,20,.16) 55%, rgba(15,22,31,.50) 84%, #0f161f 100%);
+  }
   /* On phones the photo opens inside the tapped service */
   .services-image { display: none; }
   .service-desc p { padding-right: 0; }
@@ -584,7 +590,7 @@ a:focus-visible, button:focus-visible { outline: 2px solid currentColor; outline
   .about-hero { display: block; min-height: 0; }
   .about-photo { width: auto; left: 0; bottom: auto; height: max(660px, 100vw); }
   .about-photo img { object-position: 33% 100%; }
-  .about-photo::after { background: linear-gradient(to bottom, rgba(15,22,31,.72) 0, rgba(15,22,31,.42) 34%, rgba(15,22,31,0) 56%, rgba(15,22,31,.35) 84%, #0f161f 100%); }
+  .about-photo::after { background: linear-gradient(to bottom, #0f161f 0, rgba(15,22,31,.72) 72px, rgba(15,22,31,.42) 34%, rgba(15,22,31,0) 56%, rgba(15,22,31,.35) 84%, #0f161f 100%); }
   .about-content { padding: 0 32px 72px; gap: 0; align-items: center; text-align: center; }
   .about-head { max-width: none; min-height: max(660px, 100vw); padding-top: 104px; }
   .about-head h1 { margin-top: 14px; font-size: clamp(28px, 8.2vw, 36px); }
@@ -665,7 +671,7 @@ a:focus-visible, button:focus-visible { outline: 2px solid currentColor; outline
   position: fixed;
   inset: 0;
   z-index: 50;
-  background: radial-gradient(120% 90% at 50% 45%, #18222e 0%, #0f161f 48%, #090e14 100%);
+  background: radial-gradient(120% 90% at 50% 45%, #18222e 0%, #0f161f 48%, #090e14 100%) #0f161f;
   transition: opacity .9s var(--soft);
 }
 .loader canvas { width: 168px; height: 168px; transition: transform .9s var(--ease); }
