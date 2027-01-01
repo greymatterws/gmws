@@ -51,15 +51,14 @@
     requestAnimationFrame(draw);
   })();
 
-  // ---------- Header: clear over the hero, solid ink after it ----------
+  // ---------- Header: clear at the very top, solid ink as soon as the page moves ----------
   (function () {
     var nav = document.getElementById('nav');
-    var hero = document.getElementById('hero');
-    if (!nav || !hero) return;
+    if (!nav) return;
     var queued = false;
     function update() {
       queued = false;
-      nav.classList.toggle('is-solid', hero.getBoundingClientRect().bottom <= nav.offsetHeight + 40);
+      nav.classList.toggle('is-solid', window.pageYOffset > 8);
     }
     function queue() { if (!queued) { queued = true; requestAnimationFrame(update); } }
     window.addEventListener('scroll', queue, { passive: true });
