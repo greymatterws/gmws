@@ -197,7 +197,7 @@
   // ---------- Sections ease in the first time they are reached ----------
   (function () {
     if (reduce || !('IntersectionObserver' in window)) return;
-    var els = all('.possible-panel, .possible-image, .services h2, .services-tabs, .services-image, .stats .eyebrow, .stat-box, .faq h2, .faq-list, .faq-cta-wrap')
+    var els = all('.possible-panel, .possible-image, .services h2, .services-tabs, .services-image, .stats .eyebrow, .stat-box, .faq h2, .faq-list, .faq-cta-wrap, .contact-inner')
       .filter(function (el) { return el.getBoundingClientRect().top > window.innerHeight; });
     var seen = new IntersectionObserver(function (entries) {
       entries.forEach(function (e) {
