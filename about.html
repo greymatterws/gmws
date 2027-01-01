@@ -8,7 +8,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com"/>
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&display=swap"/>
-<link rel="stylesheet" href="css/style.css?v=20270101"/>
+<link rel="stylesheet" href="css/style.css?v=20270101b"/>
 
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://greymatterws.com/about.html">
@@ -68,23 +68,9 @@
     <p class="eyebrow eyebrow-dark">Get in touch</p>
     <h2>Start the conversation</h2>
     <p class="contact-sub">Send a quick note and we'll get back to you.</p>
-    <form class="contact-form" id="contact-form">
-      <label>
-        Name
-        <input type="text" name="name" autocomplete="name" placeholder="Your name" required/>
-      </label>
-      <label>
-        Email
-        <input type="email" name="email" autocomplete="email" placeholder="you@example.com" required/>
-      </label>
-      <label>
-        Message
-        <textarea name="message" rows="5" placeholder="A brief message" required></textarea>
-      </label>
-      <input class="contact-trap" type="text" name="_honey" tabindex="-1" autocomplete="off" aria-hidden="true"/>
-      <button type="submit" class="btn btn-dark">Send message</button>
-      <p class="contact-form-status" id="contact-form-status" role="status"></p>
-    </form>
+    <iframe class="contact-frame" title="Contact form" width="100%" height="450"
+      data-tally-src="https://tally.so/embed/BEZoyN?alignLeft=1&hideTitle=1&transparentBackground=1&dynamicHeight=1"></iframe>
+    <p class="contact-alt">Prefer email? <a href="mailto:info@greymatterws.com">info@greymatterws.com</a></p>
   </div>
 </section>
 
@@ -134,6 +120,7 @@
   </div>
 </footer>
 
-<script src="js/site.js?v=20270101" defer></script>
+<script src="js/site.js?v=20270101b" defer></script>
+<script src="https://tally.so/widgets/embed.js" async></script>
 </body>
 </html>
