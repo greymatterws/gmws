@@ -51,25 +51,37 @@
     requestAnimationFrame(draw);
   })();
 
-  // ---------- Header: the ink rises with the scroll, and is full by the time the hero words reach the logo ----------
+  // ---------- Header: a veil of ink rises with the scroll and glides to a stop ----------
   (function () {
     var nav = document.getElementById('nav');
     var hero = document.getElementById('hero');
     if (!nav || !hero) return;
     var words = hero.querySelector('.eyebrow') || hero.querySelector('h1');
-    var span = 200, queued = false;
+    var span = 240, mid = -1, now = -1, last = 0, running = false;
+    function goal() {
+      var t = Math.max(0, Math.min(1, window.pageYOffset / span));
+      return t * t * (3 - 2 * t);
+    }
+    function frame(time) {
+      // Two soft followers in a row, so the veil eases in as well as out
+      var to = goal(), k = 1 - Math.exp(-(last ? Math.min(40, time - last) : 16) / 110);
+      last = time;
+      if (now < 0 || reduce) mid = now = to;
+      mid += (to - mid) * k;
+      now += (mid - now) * k;
+      if (Math.abs(to - now) + Math.abs(to - mid) < .003) mid = now = to;
+      nav.style.setProperty('--bar', now.toFixed(4));
+      nav.style.setProperty('--tail', Math.max(0, Math.min(150, hero.getBoundingClientRect().bottom - nav.offsetHeight)).toFixed(1) + 'px');
+      running = now !== to;
+      if (running) requestAnimationFrame(frame);
+    }
+    function wake() { if (!running) { running = true; last = 0; requestAnimationFrame(frame); } }
     function measure() {
       var top = words ? words.getBoundingClientRect().top + window.pageYOffset : 260;
-      span = Math.max(60, Math.min(260, top - nav.offsetHeight * .65));
-      update();
+      span = Math.max(80, Math.min(320, (top - nav.offsetHeight * .65) * 1.2));
+      wake();
     }
-    function update() {
-      queued = false;
-      var t = Math.max(0, Math.min(1, window.pageYOffset / span));
-      nav.style.setProperty('--bar', (t * t * (3 - 2 * t)).toFixed(3));
-      nav.classList.toggle('is-past', hero.getBoundingClientRect().bottom <= nav.offsetHeight + 90);
-    }
-    window.addEventListener('scroll', function () { if (!queued) { queued = true; requestAnimationFrame(update); } }, { passive: true });
+    window.addEventListener('scroll', wake, { passive: true });
     window.addEventListener('resize', measure);
     window.addEventListener('load', measure);
     measure();
