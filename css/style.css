@@ -225,10 +225,8 @@ a:focus-visible, button:focus-visible { outline: 2px solid currentColor; outline
   display: flex;
   flex-direction: column;
   align-items: center;
-  justify-content: center;
-  padding: 16px 40px 79px;
+  padding: clamp(20px, 7vh, 60px) 40px 40px;
 }
-.nav-drawer-mark { width: 84px; height: 84px; margin-bottom: 36px; }
 .nav-drawer-links { width: 100%; max-width: 320px; }
 .nav-drawer-links a {
   position: relative;
@@ -260,8 +258,7 @@ a:focus-visible, button:focus-visible { outline: 2px solid currentColor; outline
 }
 @media (hover: hover) { .nav-drawer-cta:hover { background: #efe7da; color: #0f161f; } }
 /* The pieces settle in one after another */
-.is-open .nav-drawer-mark, .is-open .nav-drawer-links a, .is-open .nav-drawer-cta { animation: menu-in .7s var(--ease) backwards; }
-.is-open .nav-drawer-mark { animation-delay: .08s; }
+.is-open .nav-drawer-links a, .is-open .nav-drawer-cta { animation: menu-in .7s var(--ease) backwards; }
 .is-open .nav-drawer-links a:nth-child(1) { animation-delay: .13s; }
 .is-open .nav-drawer-links a:nth-child(2) { animation-delay: .18s; }
 .is-open .nav-drawer-links a:nth-child(3) { animation-delay: .23s; }
@@ -277,7 +274,6 @@ a:focus-visible, button:focus-visible { outline: 2px solid currentColor; outline
 }
 @media (max-height: 620px) {
   .nav-drawer-body { padding-bottom: 28px; }
-  .nav-drawer-mark { width: 56px; height: 56px; margin-bottom: 20px; }
   .nav-drawer-links a { padding: 11px 0; font-size: 27px; }
   .nav-drawer-cta { margin-top: 24px; }
 }
