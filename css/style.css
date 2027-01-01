@@ -126,10 +126,16 @@ a:focus-visible, button:focus-visible { outline: 2px solid currentColor; outline
 }
 .nav-cta {
   justify-self: end;
+  margin: -2px 0;
+  padding: 10px 18px;
+  border: 1px solid rgba(255,255,255,.55);
+  border-radius: 4px;
   font-size: 13px;
+  line-height: 20px;
   font-weight: 600;
   letter-spacing: 0.05em;
   text-transform: uppercase;
+  white-space: nowrap;
 }
 /* Nav drawer (slide-in from left) */
 .nav-drawer-overlay {
@@ -475,10 +481,11 @@ a:focus-visible, button:focus-visible { outline: 2px solid currentColor; outline
   border-radius: 6px;
   font-size: 12px;
 }
-.footer-links a, .footer-social a, .nav-cta, .nav-menu-btn { transition: color .35s var(--soft), border-color .35s var(--soft), opacity .35s var(--soft); }
+.footer-links a, .footer-social a, .nav-cta, .nav-menu-btn { transition: color .35s var(--soft), border-color .35s var(--soft), background-color .35s var(--soft), opacity .35s var(--soft); }
 @media (hover: hover) {
   .footer-links a:hover, .footer-social a:hover { color: #fff; border-color: rgba(255,255,255,.8); }
-  .nav-cta:hover, .nav-menu-btn:hover { opacity: .72; }
+  .nav-menu-btn:hover { opacity: .72; }
+  .nav-cta:hover { background: #efe7da; border-color: #efe7da; color: #0f161f; }
 }
 .footer-links { display: flex; flex-direction: column; gap: 10px; font-size: 13px; text-transform: uppercase; letter-spacing: 0.03em; }
 .footer-newsletter { display: flex; flex-direction: column; gap: 8px; }
@@ -523,7 +530,7 @@ a:focus-visible, button:focus-visible { outline: 2px solid currentColor; outline
 .footer-wordmark img { width: 100%; max-width: 640px; height: auto; display: block; }
 
 /* Responsive */
-@media (max-width: 720px) {
+@media (max-width: 780px) {
   .nav-cta { display: none; }
 }
 @media (max-width: 900px) {
@@ -557,24 +564,34 @@ a:focus-visible, button:focus-visible { outline: 2px solid currentColor; outline
   }
 }
 
-/* About page */
-.about-intro {
-  padding: 160px 32px 80px;
+/* About page: the photo melts into ink on the side where the words sit */
+.about-hero { position: relative; display: flex; align-items: center; min-height: 100vh; min-height: 100dvh; background: #0f161f; overflow: hidden; }
+.about-photo { position: absolute; top: 0; right: 0; bottom: 0; width: 60%; overflow: hidden; }
+.about-photo img { object-position: 52% 100%; }
+.about-photo::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(to right, #0f161f 0, rgba(15,22,31,.72) 18%, rgba(15,22,31,.12) 46%, rgba(15,22,31,0) 70%),
+    linear-gradient(to bottom, rgba(15,22,31,.62) 0, rgba(15,22,31,.08) 26%, rgba(15,22,31,0) 62%, rgba(15,22,31,.55) 100%);
 }
-.about-intro-inner {
-  max-width: 760px;
-  margin: 0 auto;
-  text-align: center;
+.about-content { width: 100%; max-width: 1344px; margin: 0 auto; padding: 120px 32px 80px; align-items: flex-start; text-align: left; gap: 28px; }
+.about-head { max-width: 560px; }
+.about-head h1 { margin-top: 20px; font-size: clamp(34px, 4.3vw, 58px); text-wrap: balance; }
+.about-text { max-width: 470px; font-size: 17px; line-height: 1.7; color: #d8d1c5; }
+@media (max-width: 900px) {
+  .about-hero { display: block; min-height: 0; }
+  .about-photo { width: auto; left: 0; bottom: auto; height: max(660px, 100vw); }
+  .about-photo img { object-position: 33% 100%; }
+  .about-photo::after { background: linear-gradient(to bottom, rgba(15,22,31,.72) 0, rgba(15,22,31,.42) 34%, rgba(15,22,31,0) 56%, rgba(15,22,31,.35) 84%, #0f161f 100%); }
+  .about-content { padding: 0 32px 72px; gap: 0; align-items: center; text-align: center; }
+  .about-head { max-width: none; min-height: max(660px, 100vw); padding-top: 104px; }
+  .about-head h1 { margin-top: 14px; font-size: clamp(28px, 8.2vw, 36px); }
+  .about-text { max-width: 560px; padding-top: 20px; text-align: left; }
 }
-.about-intro h1 {
-  font-family: "Instrument Serif", Georgia, serif;
-  font-size: clamp(32px, 5vw, 48px);
-  margin: 16px 0 24px;
-}
-.about-intro-text {
-  font-size: 18px;
-  line-height: 1.7;
-  color: rgba(15,22,31,0.75);
+@media (min-width: 600px) and (max-width: 900px) {
+  .about-head h1 { font-size: 6vw; text-wrap: wrap; }
 }
 
 .contact {
