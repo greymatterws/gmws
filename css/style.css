@@ -82,17 +82,26 @@ a:focus-visible, button:focus-visible { outline: 2px solid currentColor; outline
   padding: 20px 32px;
   color: #fff;
 }
-/* Ink behind the header: clear at the very top, solid as soon as the page moves */
+/* Ink behind the header. site.js raises --bar from 0 to 1 as the page scrolls, and the lower
+   edge melts into the photo (--tail). Past the hero the tail draws in to a clean line. */
+@property --tail { syntax: "<length>"; inherits: false; initial-value: 0px; }
 .nav::before {
   content: "";
   position: absolute;
-  inset: 0;
+  inset: 0 0 -56px;
   z-index: -1;
-  background: var(--ink);
-  opacity: 0;
-  transition: opacity .25s var(--soft);
+  pointer-events: none;
+  --tail: 56px;
+  background: linear-gradient(to bottom,
+    rgb(15,22,31) calc(100% - 56px),
+    rgba(15,22,31,.74) calc(100% - 56px + var(--tail) * .25),
+    rgba(15,22,31,.34) calc(100% - 56px + var(--tail) * .55),
+    rgba(15,22,31,.09) calc(100% - 56px + var(--tail) * .82),
+    rgba(15,22,31,0) calc(100% - 56px + var(--tail)));
+  opacity: var(--bar, 0);
+  transition: opacity .35s ease-out, --tail .8s var(--soft);
 }
-.nav.is-solid::before { opacity: 1; }
+.nav.is-past::before { --tail: 0px; }
 /* Solid variant for pages with no dark hero image behind the nav */
 .nav-solid {
   background: #0f161f;
