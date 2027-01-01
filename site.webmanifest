@@ -1,0 +1,26 @@
+{
+  "name": "Grey Matter Wealth Strategies",
+  "short_name": "Grey Matter",
+  "start_url": "/",
+  "display": "browser",
+  "background_color": "#0F161F",
+  "theme_color": "#0F161F",
+  "icons": [
+    {
+      "src": "/images/favicon/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "/images/favicon/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    },
+    {
+      "src": "/images/favicon/icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}
