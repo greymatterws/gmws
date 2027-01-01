@@ -82,26 +82,26 @@ a:focus-visible, button:focus-visible { outline: 2px solid currentColor; outline
   padding: 20px 32px;
   color: #fff;
 }
-/* Ink behind the header. site.js raises --bar from 0 to 1 as the page scrolls, and the lower
-   edge melts into the photo (--tail). Past the hero the tail draws in to a clean line. */
-@property --tail { syntax: "<length>"; inherits: false; initial-value: 0px; }
+/* Ink behind the header: a long veil rather than a bar. site.js raises --bar from 0 to 1 with the
+   scroll; --tail is how far the veil hangs below the header, and it runs out where the hero ends. */
 .nav::before {
   content: "";
   position: absolute;
-  inset: 0 0 -56px;
+  inset: 0 0 -150px;
   z-index: -1;
   pointer-events: none;
-  --tail: 56px;
   background: linear-gradient(to bottom,
-    rgb(15,22,31) calc(100% - 56px),
-    rgba(15,22,31,.74) calc(100% - 56px + var(--tail) * .25),
-    rgba(15,22,31,.34) calc(100% - 56px + var(--tail) * .55),
-    rgba(15,22,31,.09) calc(100% - 56px + var(--tail) * .82),
-    rgba(15,22,31,0) calc(100% - 56px + var(--tail)));
+    rgb(15,22,31) calc(100% - 150px),
+    rgba(15,22,31,.92) calc(100% - 150px + var(--tail, 150px) * .10),
+    rgba(15,22,31,.78) calc(100% - 150px + var(--tail, 150px) * .22),
+    rgba(15,22,31,.58) calc(100% - 150px + var(--tail, 150px) * .36),
+    rgba(15,22,31,.36) calc(100% - 150px + var(--tail, 150px) * .52),
+    rgba(15,22,31,.17) calc(100% - 150px + var(--tail, 150px) * .69),
+    rgba(15,22,31,.05) calc(100% - 150px + var(--tail, 150px) * .86),
+    rgba(15,22,31,0) calc(100% - 150px + var(--tail, 150px)));
   opacity: var(--bar, 0);
-  transition: opacity .35s ease-out, --tail .8s var(--soft);
+  will-change: opacity;
 }
-.nav.is-past::before { --tail: 0px; }
 /* Solid variant for pages with no dark hero image behind the nav */
 .nav-solid {
   background: #0f161f;
