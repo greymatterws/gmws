@@ -12,7 +12,7 @@
 
 /* Reset */
 * { box-sizing: border-box; margin: 0; padding: 0; }
-html { scroll-behavior: smooth; }
+html { scroll-behavior: smooth; overflow-anchor: none; }
 body {
   font-family: -apple-system, "Segoe UI", Arial, sans-serif;
   color: #0f161f;
@@ -31,14 +31,14 @@ a:focus-visible, button:focus-visible { outline: 2px solid currentColor; outline
   grid-template-rows: 0fr;
   opacity: 0;
   visibility: hidden;
-  transition: grid-template-rows .65s var(--ease), opacity .4s var(--soft), visibility 0s linear .65s;
+  transition: grid-template-rows .5s var(--ease), opacity .3s var(--soft), visibility 0s linear .5s;
 }
 .fold > div { overflow: hidden; min-height: 0; }
 .is-open > .fold {
   grid-template-rows: 1fr;
   opacity: 1;
   visibility: visible;
-  transition: grid-template-rows .65s var(--ease), opacity .6s var(--soft) .1s, visibility 0s;
+  transition: grid-template-rows .5s var(--ease), opacity .45s var(--soft) .08s, visibility 0s;
 }
 
 /* Sections ease in as they are reached (class added by site.js, only below the fold) */
@@ -234,7 +234,7 @@ a:focus-visible, button:focus-visible { outline: 2px solid currentColor; outline
 .hero {
   position: relative;
   min-height: 100vh;
-  min-height: 100dvh;
+  min-height: 100svh;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -565,7 +565,7 @@ a:focus-visible, button:focus-visible { outline: 2px solid currentColor; outline
 }
 
 /* About page: the photo melts into ink on the side where the words sit */
-.about-hero { position: relative; display: flex; align-items: center; min-height: 100vh; min-height: 100dvh; background: #0f161f; overflow: hidden; }
+.about-hero { position: relative; display: flex; align-items: center; min-height: 100vh; min-height: 100svh; background: #0f161f; overflow: hidden; }
 .about-photo { position: absolute; top: 0; right: 0; bottom: 0; width: 60%; overflow: hidden; }
 .about-photo img { object-position: 52% 100%; }
 .about-photo::after {
