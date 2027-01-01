@@ -68,45 +68,32 @@
   })();
 
   // ---------- Folding lists (FAQ, "different in many ways", services) ----------
-  // Opening one closes the others. The tapped row stays under the finger while the rest moves.
-  function holdInPlace(el) {
-    if (reduce) return;
-    var top = el.getBoundingClientRect().top, end = performance.now() + 700, stop = false;
-    function cancel() { stop = true; }
-    window.addEventListener('wheel', cancel, { passive: true, once: true });
-    window.addEventListener('touchstart', cancel, { passive: true, once: true });
-    (function step(now) {
-      if (stop) return;
-      var d = el.getBoundingClientRect().top - top;
-      if (Math.abs(d) >= 1) window.scrollBy({ top: d, behavior: 'instant' });
-      if ((now || 0) < end) requestAnimationFrame(step);
-    })();
-  }
-
-  function setupFolds(container, itemSel, canCloseAll, onOpen) {
+  // Nothing here ever scrolls the page. oneAtATime() says whether opening a row closes the others:
+  // only on wide screens, where the section keeps its height. On phones each row opens on its own,
+  // so nothing above the tapped row can move.
+  function setupFolds(container, itemSel, oneAtATime, keepOneOpen, onOpen) {
     if (!container) return;
     var items = all(itemSel, container);
     function set(item, open) {
       item.classList.toggle('is-open', open);
       item.querySelector('button').setAttribute('aria-expanded', open ? 'true' : 'false');
     }
+    function only(item) { items.forEach(function (other) { set(other, other === item); }); }
     items.forEach(function (item) {
-      var btn = item.querySelector('button');
-      btn.addEventListener('click', function () {
+      item.querySelector('button').addEventListener('click', function () {
         var open = item.classList.contains('is-open');
-        if (open && !canCloseAll()) return;
-        holdInPlace(btn);
-        items.forEach(function (other) { if (other !== item) set(other, false); });
-        set(item, !open);
+        if (open && keepOneOpen()) return;
+        if (!open && oneAtATime()) only(item); else set(item, !open);
         if (!open && onOpen) onOpen(item);
       });
     });
-    return items;
+    return { items: items, only: only };
   }
 
-  function yes() { return true; }
-  setupFolds(document.getElementById('faq-list'), '.faq-item', yes);
-  setupFolds(document.getElementById('possible-accordion'), '.accordion-item', yes);
+  function never() { return false; }
+  function wide() { return !narrow.matches; }
+  setupFolds(document.getElementById('faq-list'), '.faq-item', never, never);
+  setupFolds(document.getElementById('possible-accordion'), '.accordion-item', wide, never);
 
   // ---------- Services: each photo is downloaded only when it is needed ----------
   (function () {
@@ -163,7 +150,8 @@
       if (narrow.matches) showInline(item); else showLarge(item);
     }
 
-    var items = setupFolds(container, '.service-item', function () { return narrow.matches; }, show);
+    var folds = setupFolds(container, '.service-item', wide, wide, show);
+    var items = folds.items;
     var first = items.filter(function (i) { return i.classList.contains('is-open'); })[0] || items[0];
 
     // A hover, touch or keyboard focus starts the download a moment before the click.
@@ -188,8 +176,11 @@
 
     // Rotating a tablet or resizing the window can switch between the two layouts.
     var onLayout = function () {
-      var open = items.filter(function (i) { return i.classList.contains('is-open'); })[0];
-      if (open) show(open);
+      var open = items.filter(function (i) { return i.classList.contains('is-open'); });
+      if (narrow.matches) { open.forEach(showInline); return; }
+      var keep = open.indexOf(current) > -1 ? current : (open[0] || first);
+      folds.only(keep);
+      show(keep);
     };
     if (narrow.addEventListener) narrow.addEventListener('change', onLayout);
   })();
