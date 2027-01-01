@@ -43,7 +43,7 @@
   .inputs textarea { min-height: 150px; resize: vertical; }
   .inputs :focus { outline: none; border-color: #efe7da; background-color: rgba(255,255,255,.08); box-shadow: 0 0 0 3px rgba(239,231,218,.13); }
   .inputs [aria-invalid=true] { border-color: #e6a59b; }
-  .choices { display: grid; gap: 10px; margin-top: 32px; }
+  .choices { display: grid; gap: 18px; margin-top: 36px; }
   .choices.pair { grid-template-columns: 1fr 1fr; margin-top: 10px; }
   .choice { display: flex; align-items: center; gap: 16px; min-height: 56px; padding: 12px 18px; text-align: left; font-size: 16px; line-height: 1.4; color: #efe7da; background: rgba(255,255,255,.035); border: 1px solid rgba(255,255,255,.2); border-radius: 4px; transition: background-color .35s var(--soft), border-color .35s var(--soft), color .35s var(--soft); }
   .choice b { flex: none; width: 20px; font: 400 21px/1 var(--serif); color: #b9b3a8; transition: color .35s var(--soft); }
@@ -69,7 +69,7 @@
     main { padding: 12px 24px 40px; align-self: start; }
     .dots { margin-bottom: 26px; }
     .inputs { grid-template-columns: 1fr; margin-top: 28px; gap: 20px; }
-    .choices { margin-top: 26px; }
+    .choices { gap: 16px; margin-top: 30px; }
   }
 </style>
 </head>
@@ -117,7 +117,7 @@
     ['What do you have in place now?', ['Nothing yet', 'A will only', "A trust that hasn't been reviewed in years", "A current trust, and I'd like to go further"]],
     ['When did it happen?', ["It hasn't closed yet", 'In the past 3 months', '3 to 12 months ago', 'More than a year ago']]
   ];
-  var ASSETS = ['Below $500,000', '$500,000 to $1 million', '$1 million to $3 million', '$3 million to $5 million', '$5 million to $10 million', '$10 million and above', "I'd rather discuss it in person"];
+  var ASSETS = ['Below $500,000', '$500,000 to $1 million', '$1 million to $3 million', '$3 million to $5 million', '$5 million to $10 million', '$10 million and above'];
   var WHO = ['Just me', 'My spouse or partner and me', 'My family, across generations', 'My business partners and me'];
   var STATES = 'Alabama,Alaska,Arizona,Arkansas,California,Colorado,Connecticut,Delaware,District of Columbia,Florida,Georgia,Hawaii,Idaho,Illinois,Indiana,Iowa,Kansas,Kentucky,Louisiana,Maine,Maryland,Massachusetts,Michigan,Minnesota,Mississippi,Missouri,Montana,Nebraska,Nevada,New Hampshire,New Jersey,New Mexico,New York,North Carolina,North Dakota,Ohio,Oklahoma,Oregon,Pennsylvania,Rhode Island,South Carolina,South Dakota,Tennessee,Texas,Utah,Vermont,Virginia,Washington,West Virginia,Wisconsin,Wyoming,A US territory,Outside the United States'.split(',');
 
@@ -125,20 +125,20 @@
     { title: 'May we have your name?', fields: [
       { id: 'first', label: 'First name', auto: 'given-name', need: 'Please enter your first name.' },
       { id: 'last', label: 'Last name', auto: 'family-name', need: 'Please enter your last name.' }] },
-    { title: function () { return 'How may we best reach you, ' + A.first + '?'; }, fields: [
-      { id: 'phone', label: 'Phone number', type: 'tel', auto: 'tel', need: 'Please enter a phone number with its area code.', ok: function (v) { return v.replace(/\D/g, '').length >= 10; } },
-      { id: 'email', label: 'Email address', type: 'email', auto: 'email', need: 'Please enter a complete email address.', ok: function (v) { return /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v); } }],
-      prefer: ['Call me', 'Email me'] },
     { id: 'concern', title: 'What would be your biggest concern today?', note: 'Pick the one that matters most.', options: CONCERNS },
     { id: 'follow', title: function () { return FOLLOW[CONCERNS.indexOf(A.concern)][0]; }, options: function () { return FOLLOW[CONCERNS.indexOf(A.concern)][1]; } },
     { id: 'who', title: 'Who are we planning for?', options: WHO },
     { id: 'assets', title: 'Roughly speaking, what would you estimate your total investable assets to be?', note: 'Across 401(k)s, IRAs, and other accounts.', options: ASSETS },
     { title: 'Where do you call home?', fields: [{ id: 'state', label: 'State', type: 'select', auto: 'address-level1', need: 'Please choose your state.' }] },
-    { last: true, title: 'Before we wrap up, is there anything else on your mind we should know?', note: "If not, leave it blank.", fields: [{ id: 'more', label: 'Your note', type: 'area' }] }
+    { title: 'Before we wrap up, is there anything else on your mind we should know?', note: "If not, leave it blank.", fields: [{ id: 'more', label: 'Your note', type: 'area' }] },
+    { last: true, title: function () { return 'How may we best reach you, ' + A.first + '?'; }, fields: [
+      { id: 'phone', label: 'Phone number', type: 'tel', auto: 'tel', need: 'Please enter a phone number with its area code.', ok: function (v) { return v.replace(/\D/g, '').length >= 10; } },
+      { id: 'email', label: 'Email address', type: 'email', auto: 'email', need: 'Please enter a complete email address.', ok: function (v) { return /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v); } }],
+      prefer: ['Call me', 'Email me'] }
   ];
   /* ===================================================================== */
 
-  var KEY = 'gm-start', A = {}, at = 0, busy = false, begun = Date.now();
+  var KEY = 'gm-start-2', A = {}, at = 0, busy = false, begun = Date.now();
   var box = document.getElementById('step'), dots = document.getElementById('dots'), back = document.getElementById('back'), form = document.getElementById('form');
   try { var kept = JSON.parse(sessionStorage.getItem(KEY)); if (kept && kept.A) { A = kept.A; begun = kept.begun || begun; at = Math.min(kept.at || 0, STEPS.length - 1); } } catch (e) {}
 
