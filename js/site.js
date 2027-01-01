@@ -51,19 +51,28 @@
     requestAnimationFrame(draw);
   })();
 
-  // ---------- Header: clear at the very top, solid ink as soon as the page moves ----------
+  // ---------- Header: the ink rises with the scroll, and is full by the time the hero words reach the logo ----------
   (function () {
     var nav = document.getElementById('nav');
-    if (!nav) return;
-    var queued = false;
+    var hero = document.getElementById('hero');
+    if (!nav || !hero) return;
+    var words = hero.querySelector('.eyebrow') || hero.querySelector('h1');
+    var span = 200, queued = false;
+    function measure() {
+      var top = words ? words.getBoundingClientRect().top + window.pageYOffset : 260;
+      span = Math.max(60, Math.min(260, top - nav.offsetHeight * .65));
+      update();
+    }
     function update() {
       queued = false;
-      nav.classList.toggle('is-solid', window.pageYOffset > 8);
+      var t = Math.max(0, Math.min(1, window.pageYOffset / span));
+      nav.style.setProperty('--bar', (t * t * (3 - 2 * t)).toFixed(3));
+      nav.classList.toggle('is-past', hero.getBoundingClientRect().bottom <= nav.offsetHeight + 90);
     }
-    function queue() { if (!queued) { queued = true; requestAnimationFrame(update); } }
-    window.addEventListener('scroll', queue, { passive: true });
-    window.addEventListener('resize', queue);
-    update();
+    window.addEventListener('scroll', function () { if (!queued) { queued = true; requestAnimationFrame(update); } }, { passive: true });
+    window.addEventListener('resize', measure);
+    window.addEventListener('load', measure);
+    measure();
   })();
 
   // ---------- Folding lists (FAQ, "different in many ways", services) ----------
