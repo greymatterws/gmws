@@ -1,0 +1,302 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"/>
+<title>Begin your journey – Grey Matter Wealth Strategies</title>
+<meta name="description" content="A few short questions, so our first conversation starts in the right place."/>
+<meta name="robots" content="noindex"/>
+<meta name="theme-color" content="#0F161F"/>
+<link rel="icon" href="/favicon.ico" sizes="48x48"/>
+<link rel="icon" href="/images/favicon/diamond.svg" type="image/svg+xml" sizes="any"/>
+<link rel="apple-touch-icon" href="/images/favicon/apple-touch-icon.png" sizes="180x180"/>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&display=swap"/>
+<link rel="stylesheet" href="/css/style.css?v=20270101e"/>
+<style>
+  html { background: #0f161f; }
+  body { min-height: 100vh; min-height: 100svh; display: grid; grid-template-rows: auto 1fr auto; color: #efe7da; background: radial-gradient(120% 90% at 50% 38%, #18222e 0%, #0f161f 48%, #090e14 100%) fixed; overflow-x: hidden; }
+  .field { position: fixed; pointer-events: none; width: min(132vh, 1150px); aspect-ratio: 1; right: -24vh; top: 50%; transform: translateY(-50%); background: url("/cp/assets/halftone-diamond.svg") center / contain no-repeat; opacity: .07; }
+  .bar, main, .foot { position: relative; }
+  .bar { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 16px; padding: 24px 32px; }
+  .bar .nav-logo { position: static; transform: none; color: #fff; }
+  .back { justify-self: start; min-height: 44px; font-size: 13px; font-weight: 600; letter-spacing: .05em; text-transform: uppercase; transition: opacity .35s var(--soft); }
+  .back[hidden] { display: block; visibility: hidden; }
+  .leave { justify-self: end; font-size: 13px; color: #b9b3a8; line-height: 44px; }
+  .back:hover, .leave:hover { opacity: .72; }
+  main { width: 100%; max-width: 760px; margin: 0 auto; padding: 24px 32px 48px; align-self: center; }
+  .dots { display: flex; align-items: center; gap: 10px; height: 16px; margin-bottom: 36px; }
+  .dots i { border-radius: 50%; background: #fff; opacity: .2; transition: opacity .6s var(--soft); }
+  .dots i.on { opacity: 1; }
+  .step { transition: opacity .32s var(--soft), transform .5s var(--ease); }
+  .step.out { opacity: 0; transform: translateY(-10px); }
+  .step.in { opacity: 0; transform: translateY(16px); transition: none; }
+  .hello { font-size: 17px; color: #cdc6ba; margin-bottom: 14px; }
+  h1 { font-size: clamp(31px, 5vw, 46px); line-height: 1.12; text-wrap: balance; outline: none; }
+  .note { margin-top: 12px; font-size: 15px; color: #b9b3a8; }
+  .inputs { display: grid; grid-template-columns: 1fr 1fr; gap: 24px 20px; margin-top: 36px; }
+  .inputs.one { grid-template-columns: 1fr; }
+  .inputs label { display: grid; gap: 8px; font-size: 14px; color: #cdc6ba; }
+  .inputs input, .inputs textarea, .inputs select { width: 100%; min-height: 52px; padding: 13px 15px; font: 400 17px/1.45 -apple-system, "Segoe UI", Arial, sans-serif; color: #fff; background: rgba(255,255,255,.05); border: 1px solid rgba(255,255,255,.24); border-radius: 4px; transition: border-color .35s var(--soft), background-color .35s var(--soft), box-shadow .35s var(--soft); }
+  .inputs select { appearance: none; -webkit-appearance: none; background-image: linear-gradient(45deg, transparent 50%, #cdc6ba 50%), linear-gradient(-45deg, transparent 50%, #cdc6ba 50%); background-size: 6px 6px; background-position: calc(100% - 23px) 23px, calc(100% - 17px) 23px; background-repeat: no-repeat; }
+  .inputs select option { color: #0f161f; background: #fff; }
+  .inputs textarea { min-height: 150px; resize: vertical; }
+  .inputs :focus { outline: none; border-color: #efe7da; background-color: rgba(255,255,255,.08); box-shadow: 0 0 0 3px rgba(239,231,218,.13); }
+  .inputs [aria-invalid=true] { border-color: #e6a59b; }
+  .choices { display: grid; gap: 10px; margin-top: 32px; }
+  .choices.pair { grid-template-columns: 1fr 1fr; margin-top: 10px; }
+  .choice { display: flex; align-items: center; gap: 16px; min-height: 56px; padding: 12px 18px; text-align: left; font-size: 16px; line-height: 1.4; color: #efe7da; background: rgba(255,255,255,.035); border: 1px solid rgba(255,255,255,.2); border-radius: 4px; transition: background-color .35s var(--soft), border-color .35s var(--soft), color .35s var(--soft); }
+  .choice b { flex: none; width: 20px; font: 400 21px/1 var(--serif); color: #b9b3a8; transition: color .35s var(--soft); }
+  @media (hover: hover) { .choice:hover { background: rgba(255,255,255,.09); border-color: rgba(255,255,255,.5); } }
+  .choice[aria-pressed=true] { background: #efe7da; border-color: #efe7da; color: #0f161f; }
+  .choice[aria-pressed=true] b { color: #0f161f; }
+  .prefer { margin-top: 28px; font-size: 14px; color: #cdc6ba; }
+  .go { display: flex; flex-wrap: wrap; align-items: center; gap: 14px 22px; margin-top: 36px; }
+  .go .btn { min-height: 50px; background: #ece5d9; color: #0f161f; }
+  .go .btn:hover { background: #fff; }
+  .go .btn[disabled] { opacity: .6; cursor: progress; }
+  .err { color: #f0b9b0; font-size: 15px; }
+  .err:empty { display: none; }
+  .err a, .err button { text-decoration: underline; text-underline-offset: 3px; }
+  .fine { margin-top: 28px; font-size: 13px; line-height: 1.6; color: #a39e95; max-width: 620px; }
+  .trap { position: absolute; left: -9999px; }
+  .done p { margin-top: 18px; font-size: 18px; color: #d8d1c5; }
+  .foot { padding: 20px 32px 28px; text-align: center; font-size: 13px; color: #8f8b84; }
+  @media (max-width: 760px) {
+    .field { width: 150vw; right: -62vw; top: 4%; transform: none; }
+    .bar { padding: 14px 24px; gap: 8px; }
+    .bar .nav-logo { font-size: 17px; letter-spacing: .02em; }
+    .bar .wide { display: none; }
+    main { padding: 12px 24px 40px; align-self: start; }
+    .dots { margin-bottom: 26px; }
+    .inputs { grid-template-columns: 1fr; margin-top: 28px; gap: 20px; }
+    .choices { margin-top: 26px; }
+  }
+</style>
+</head>
+<body>
+<div class="field" aria-hidden="true"></div>
+<header class="bar">
+  <button class="back" id="back" type="button" hidden>Back</button>
+  <a class="nav-logo" href="/">GREY MATTER<span class="wide"> WEALTH STRATEGIES</span></a>
+  <a class="leave" href="/">Leave</a>
+</header>
+<main>
+  <div class="dots" id="dots" role="img" aria-label="Progress"></div>
+  <form id="form" novalidate>
+    <div class="step" id="step"></div>
+    <input class="trap" type="text" name="gm_check" id="trap" tabindex="-1" autocomplete="off" aria-hidden="true"/>
+  </form>
+  <noscript><h1>Please call us at (469) 225-0530.</h1><p class="note">This questionnaire needs JavaScript, which is turned off in your browser.</p></noscript>
+</main>
+<footer class="foot">© Grey Matter Wealth Strategies</footer>
+
+<script>
+(function () {
+  'use strict';
+
+  /* ================= THE QUESTIONS: edit wording here ================= */
+  var CONCERNS = [
+    'As I approach this next chapter, I want to ensure I have a comprehensive plan in place',
+    "I'm thinking about selling my business, and I want to plan it out carefully",
+    "Taxes have been weighing on me, and I don't feel like my CPA is really in my corner",
+    'My family left me an inheritance, and I want to take care of it the right way',
+    "I think I'd benefit from a fresh perspective and some hands-on support with my finances",
+    "I'm looking to set up a trust so my assets are protected and my family is provided for, exactly the way I intend",
+    "I've had a liquidity event and want to take my time getting it right"
+  ];
+  // One follow-up for each concern above, in the same order
+  var FOLLOW = [
+    ['When would you like work to become optional?', ['It already is', 'Within 2 years', 'In 3 to 5 years', 'In 6 to 10 years', 'More than 10 years from now']],
+    ['When do you picture the sale happening?', ['Within a year', 'In 1 to 3 years', 'In 3 to 5 years', "I'm only exploring for now"]],
+    ['Where does most of your income come from?', ['Salary or wages', 'A business I own', 'Investments and retirement income', 'A mix of these']],
+    ['Where does the inheritance stand today?', ["It's already in my accounts", 'Part of it has arrived', 'The estate is still being settled', "I'm expecting it in the future"]],
+    ['Do you work with a financial advisor today?', ['Yes, and I want a second opinion', "Yes, but I'm ready for a change", 'Not anymore', "No, I've never had one"]],
+    ['What do you have in place now?', ['Nothing yet', 'A will only', "A trust that hasn't been reviewed in years", "A current trust, and I'd like to go further"]],
+    ['When did it happen?', ["It hasn't closed yet", 'In the past 3 months', '3 to 12 months ago', 'More than a year ago']]
+  ];
+  var ASSETS = ['Below $500,000', '$500,000 to $1 million', '$1 million to $3 million', '$3 million to $5 million', '$5 million to $10 million', '$10 million and above', "I'd rather discuss it in person"];
+  var WHO = ['Just me', 'My spouse or partner and me', 'My family, across generations', 'My business partners and me'];
+  var STATES = 'Alabama,Alaska,Arizona,Arkansas,California,Colorado,Connecticut,Delaware,District of Columbia,Florida,Georgia,Hawaii,Idaho,Illinois,Indiana,Iowa,Kansas,Kentucky,Louisiana,Maine,Maryland,Massachusetts,Michigan,Minnesota,Mississippi,Missouri,Montana,Nebraska,Nevada,New Hampshire,New Jersey,New Mexico,New York,North Carolina,North Dakota,Ohio,Oklahoma,Oregon,Pennsylvania,Rhode Island,South Carolina,South Dakota,Tennessee,Texas,Utah,Vermont,Virginia,Washington,West Virginia,Wisconsin,Wyoming,A US territory,Outside the United States'.split(',');
+
+  var STEPS = [
+    { hello: 'Welcome to Grey Matter Wealth Strategies.', title: 'May we have your name?', fields: [
+      { id: 'first', label: 'First name', auto: 'given-name', need: 'Please enter your first name.' },
+      { id: 'last', label: 'Last name', auto: 'family-name', need: 'Please enter your last name.' }] },
+    { title: function () { return 'How may we best reach you, ' + A.first + '?'; }, fields: [
+      { id: 'phone', label: 'Phone number', type: 'tel', auto: 'tel', need: 'Please enter a phone number with its area code.', ok: function (v) { return v.replace(/\D/g, '').length >= 10; } },
+      { id: 'email', label: 'Email address', type: 'email', auto: 'email', need: 'Please enter a complete email address.', ok: function (v) { return /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v); } }],
+      prefer: ['Call me', 'Email me'] },
+    { id: 'concern', title: 'What would be your biggest concern today?', note: 'Pick the one that matters most.', options: CONCERNS },
+    { id: 'follow', title: function () { return FOLLOW[CONCERNS.indexOf(A.concern)][0]; }, options: function () { return FOLLOW[CONCERNS.indexOf(A.concern)][1]; } },
+    { id: 'who', title: 'Who are we planning for?', options: WHO },
+    { id: 'assets', title: 'Roughly speaking, what would you estimate your total investable assets to be?', note: 'Across 401(k)s, IRAs, and other accounts.', options: ASSETS },
+    { title: 'Where do you call home?', fields: [{ id: 'state', label: 'State', type: 'select', auto: 'address-level1', need: 'Please choose your state.' }] },
+    { last: true, title: 'Before we wrap up, is there anything else on your mind we should know?', note: "If not, leave it blank.", fields: [{ id: 'more', label: 'Your note', type: 'area' }] }
+  ];
+  /* ===================================================================== */
+
+  var KEY = 'gm-start', A = {}, at = 0, busy = false, begun = Date.now();
+  var box = document.getElementById('step'), dots = document.getElementById('dots'), back = document.getElementById('back'), form = document.getElementById('form');
+  try { var kept = JSON.parse(sessionStorage.getItem(KEY)); if (kept && kept.A) { A = kept.A; begun = kept.begun || begun; at = Math.min(kept.at || 0, STEPS.length - 1); } } catch (e) {}
+
+  function keep() { try { sessionStorage.setItem(KEY, JSON.stringify({ A: A, at: at, begun: begun })); } catch (e) {} }
+  function val(x) { return typeof x === 'function' ? x() : x; }
+  function el(tag, props, kids) {
+    var n = document.createElement(tag);
+    Object.keys(props || {}).forEach(function (k) { if (k in n && k !== 'list') n[k] = props[k]; else n.setAttribute(k, props[k]); });
+    (kids || []).forEach(function (c) { n.append(c); });
+    return n;
+  }
+
+  STEPS.forEach(function (_, i) { var d = el('i'); d.style.width = d.style.height = 5 + i + 'px'; dots.append(d); });
+
+  function draw() {
+    var s = STEPS[at]; box.textContent = '';
+    if (s.hello) box.append(el('p', { className: 'hello', textContent: s.hello }));
+    box.append(el('h1', { textContent: val(s.title), tabIndex: -1 }));
+    if (s.note) box.append(el('p', { className: 'note', textContent: s.note }));
+
+    if (s.options) {
+      var list = el('div', { className: 'choices' });
+      val(s.options).forEach(function (text, i) {
+        var b = el('button', { type: 'button', className: 'choice', 'aria-pressed': String(A[s.id] === text) }, [el('b', { textContent: String.fromCharCode(65 + i), 'aria-hidden': 'true' }), el('span', { textContent: text })]);
+        b.onclick = function () { pick(s, text, b); };
+        list.append(b);
+      });
+      box.append(list);
+    }
+    if (s.fields) {
+      var grid = el('div', { className: 'inputs' + (s.fields.length === 1 ? ' one' : '') });
+      s.fields.forEach(function (f) {
+        var n = f.type === 'select' ? el('select', { id: f.id }) : f.type === 'area' ? el('textarea', { id: f.id, maxLength: 3000 }) : el('input', { id: f.id, type: f.type || 'text', maxLength: 120 });
+        if (f.type === 'select') { n.append(el('option', { value: '', textContent: 'Choose one' })); STATES.forEach(function (x) { n.append(el('option', { value: x, textContent: x })); }); }
+        if (f.auto) n.setAttribute('autocomplete', f.auto);
+        n.value = A[f.id] || '';
+        n.oninput = function () { A[f.id] = n.value.trim(); n.removeAttribute('aria-invalid'); err(''); keep(); };
+        grid.append(el('label', { htmlFor: f.id }, [f.label, n]));
+      });
+      box.append(grid);
+      if (s.prefer) {
+        var pair = el('div', { className: 'choices pair' });
+        s.prefer.forEach(function (text) {
+          var b = el('button', { type: 'button', className: 'choice', 'aria-pressed': String(A.prefer === text), textContent: text });
+          b.onclick = function () { A.prefer = A.prefer === text ? '' : text; keep(); [].forEach.call(pair.children, function (c) { c.setAttribute('aria-pressed', String(c.textContent === A.prefer)); }); };
+          pair.append(b);
+        });
+        box.append(el('p', { className: 'prefer', textContent: 'Which do you prefer? (optional)' }), pair);
+      }
+    }
+    var go = el('div', { className: 'go' });
+    if (!s.options || A[s.id]) go.append(el('button', { type: 'submit', className: 'btn', id: 'next', textContent: s.last ? 'Send' : 'Continue' }));
+    go.append(el('p', { className: 'err', id: 'err', role: 'alert' }));
+    box.append(go);
+    if (s.last) box.append(el('p', { className: 'fine', textContent: 'Please leave out Social Security and account numbers. By sending this, you agree that we may contact you about it. It does not make you a client or commit you to anything.' }));
+
+    [].forEach.call(dots.children, function (d, i) { d.classList.toggle('on', i <= at); });
+    dots.setAttribute('aria-label', 'Step ' + (at + 1) + ' of ' + STEPS.length);
+    back.hidden = at === 0;
+  }
+
+  function err(text) { var e = document.getElementById('err'); if (e) e.textContent = text; }
+
+  function move(to) {
+    if (busy) return; busy = true; at = to; keep();
+    box.classList.add('out');
+    setTimeout(function () {
+      draw(); window.scrollTo({ top: 0, behavior: 'instant' });
+      box.classList.remove('out'); box.classList.add('in'); box.offsetWidth; box.classList.remove('in');
+      busy = false;
+      // A keyboard popping up on every screen is jarring on phones, so only mice and trackpads get the cursor placed for them.
+      var f = box.querySelector('input, textarea, select');
+      (f && matchMedia('(hover: hover)').matches ? f : box.querySelector('h1')).focus({ preventScroll: true });
+    }, 300);
+  }
+
+  function pick(s, text, b) {
+    if (busy) return;
+    if (s.id === 'concern' && A.concern !== text) delete A.follow;
+    A[s.id] = text;
+    [].forEach.call(box.querySelectorAll('.choice'), function (c) { c.setAttribute('aria-pressed', String(c === b)); });
+    keep(); setTimeout(function () { move(at + 1); }, 260);
+  }
+
+  function valid() {
+    var bad = null;
+    (STEPS[at].fields || []).forEach(function (f) {
+      var n = document.getElementById(f.id), v = A[f.id] = n.value.trim();
+      var fail = f.need && (!v || (f.ok && !f.ok(v)));
+      if (fail) { n.setAttribute('aria-invalid', 'true'); if (!bad) bad = [n, f.need]; }
+    });
+    if (bad) { err(bad[1]); bad[0].focus(); }
+    return !bad;
+  }
+
+  function answers() {
+    return [
+      ['Name', A.first + ' ' + A.last], ['Phone', A.phone], ['Email', A.email], ['Prefers', A.prefer || 'No preference given'],
+      ['Biggest concern', A.concern], [FOLLOW[CONCERNS.indexOf(A.concern)][0], A.follow], ['Planning for', A.who],
+      ['Investable assets', A.assets], ['State', A.state], ['Anything else', A.more || 'Nothing added']
+    ];
+  }
+  function missing() {
+    var i = STEPS.findIndex(function (s) { return s.options ? !A[s.id] : s.fields.some(function (f) { return f.need && !A[f.id]; }); });
+    return i;
+  }
+
+  function send() {
+    var hole = missing(); if (hole > -1) { move(hole); return; }
+    var btn = document.getElementById('next'); btn.disabled = true; btn.textContent = 'Sending'; err(''); busy = true;
+    var ctl = new AbortController(), timer = setTimeout(function () { ctl.abort(); }, 20000);
+    fetch('/api/start', {
+      method: 'POST', headers: { 'Content-Type': 'application/json' }, signal: ctl.signal,
+      body: JSON.stringify({ first: A.first, last: A.last, email: A.email, answers: answers(), check: document.getElementById('trap').value, seconds: Math.round((Date.now() - begun) / 1000) })
+    }).then(function (r) { return r.json().then(function (d) { if (!r.ok || !d.ok) throw new Error('not sent'); }); })
+      .then(function () { busy = false; finish(); })
+      .catch(function () {
+        busy = false; btn.disabled = false; btn.textContent = 'Try again';
+        var e = document.getElementById('err'), b = el('button', { type: 'button', textContent: 'send it from your email app' });
+        b.onclick = function () {
+          var to = ['info', 'greymatterws.com'].join(String.fromCharCode(64));
+          location.href = 'mailto:' + to + '?subject=' + encodeURIComponent('NEW PROSPECT: ' + (A.last + ', ' + A.first).toUpperCase())
+            + '&body=' + encodeURIComponent(answers().map(function (x) { return x[0] + ': ' + x[1]; }).join('\n\n'));
+        };
+        e.textContent = ''; e.append('That did not go through. Your answers are still here. Try again, ', b, ', or call (469) 225-0530.');
+      }).then(function () { clearTimeout(timer); });
+  }
+
+  function finish() {
+    try { sessionStorage.removeItem(KEY); } catch (e) {}
+    box.classList.add('out');
+    setTimeout(function () {
+      box.textContent = ''; back.hidden = true;
+      [].forEach.call(dots.children, function (d) { d.classList.add('on'); }); dots.setAttribute('aria-label', 'Complete');
+      var h = el('h1', { textContent: "It's been a genuine pleasure getting to know you, " + A.first + '.', tabIndex: -1 });
+      box.append(el('div', { className: 'done' }, [h,
+        el('p', { textContent: 'A member of our team will reach out shortly.' }),
+        el('p', { textContent: 'Thank you for considering us as stewards of your legacy.' }),
+        el('div', { className: 'go' }, [el('a', { className: 'btn', href: '/', textContent: 'Return to our site' })])]));
+      window.scrollTo({ top: 0, behavior: 'instant' });
+      box.classList.remove('out'); box.classList.add('in'); box.offsetWidth; box.classList.remove('in');
+      h.focus({ preventScroll: true });
+    }, 300);
+  }
+
+  form.addEventListener('submit', function (e) {
+    e.preventDefault(); if (busy) return;
+    var s = STEPS[at];
+    if (s.options ? !A[s.id] : !valid()) return;
+    if (s.last) send(); else move(at + 1);
+  });
+  back.addEventListener('click', function () { if (at > 0) move(at - 1); });
+  document.addEventListener('keydown', function (e) {
+    if (e.metaKey || e.ctrlKey || e.altKey || busy || !STEPS[at].options) return;
+    var b = box.querySelectorAll('.choice')[e.key.toUpperCase().charCodeAt(0) - 65];
+    if (e.key.length === 1 && b) b.click();
+  });
+  draw();
+})();
+</script>
+</body>
+</html>
