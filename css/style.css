@@ -596,48 +596,10 @@ a:focus-visible, button:focus-visible { outline: 2px solid currentColor; outline
   color: rgba(15,22,31,0.7);
   margin-bottom: 40px;
 }
-.contact-form {
-  display: flex;
-  flex-direction: column;
-  gap: 20px;
-  text-align: left;
-}
-.contact-form label {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-  font-size: 13px;
-  font-weight: 600;
-  letter-spacing: 0.03em;
-  text-transform: uppercase;
-  color: rgba(15,22,31,0.7);
-}
-.contact-form input,
-.contact-form textarea {
-  font: inherit;
-  font-family: -apple-system, "Segoe UI", Arial, sans-serif;
-  font-weight: 400;
-  text-transform: none;
-  letter-spacing: normal;
-  background: #fff;
-  border: 1px solid rgba(15,22,31,0.15);
-  border-radius: 4px;
-  padding: 12px 14px;
-  color: #0f161f;
-  resize: vertical;
-}
-.contact-form button {
-  margin-top: 8px;
-  align-self: flex-start;
-}
-.contact-trap { position: absolute !important; left: -9999px; }
-.contact-form button[disabled] { opacity: .6; cursor: progress; }
-.contact-form-status a { text-decoration: underline; }
-.contact-form-status:empty { display: none; }
-.contact-form-status {
-  margin-top: 16px;
-  font-size: 14px;
-}
+/* The form itself is the "Website contact" form in the firm's Tally account */
+.contact-frame { display: block; border: 0; margin: 0; }
+.contact-alt { margin-top: 20px; font-size: 14px; color: rgba(15,22,31,.7); }
+.contact-alt a { text-decoration: underline; text-underline-offset: 3px; }
 
 /* Diamond loading screen (home page, first visit of a session) */
 .loader { display: none; }
