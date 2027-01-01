@@ -237,6 +237,7 @@
       drawer.classList.add('is-open');
       overlay.classList.add('is-open');
       btn.setAttribute('aria-expanded', 'true');
+      document.documentElement.classList.add('menu-open');
       if (closeBtn) closeBtn.focus({ preventScroll: true });
     }
     function close() {
@@ -244,6 +245,7 @@
       drawer.classList.remove('is-open');
       overlay.classList.remove('is-open');
       btn.setAttribute('aria-expanded', 'false');
+      document.documentElement.classList.remove('menu-open');
       btn.focus({ preventScroll: true });
     }
 
