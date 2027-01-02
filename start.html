@@ -13,9 +13,39 @@
 <link rel="preconnect" href="https://fonts.googleapis.com"/>
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&display=swap"/>
-<link rel="stylesheet" href="/css/style.css?v=20270101q"/>
+<link rel="stylesheet" href="/css/style.css?v=20270101r"/>
+<link rel="preload" as="image" href="/cp/assets/gmws-logo-white.png" fetchpriority="high"/>
+<script>
+/* Arrive in one piece: hold the page until the lettering and the logo are ready, then ease it in.
+   Coming from the website, the browser crossfades instead. Nothing ever waits longer than 0.9 seconds. */
+(function (d) {
+  d.classList.add('wait', 'late');
+  function show() { d.classList.remove('wait'); }
+  function settle() { d.classList.remove('late'); }
+  setTimeout(show, 900);
+  setTimeout(settle, 2500);
+  addEventListener('pagereveal', function (e) { if (e.viewTransition) { d.classList.add('crossfade'); show(); } });
+  addEventListener('DOMContentLoaded', function () {
+    function ready(src) { var i = new Image(); i.src = src; return i.decode ? i.decode().catch(function () {}) : null; }
+    var font = document.fonts && document.fonts.load ? document.fonts.load('31px "Instrument Serif"').catch(function () {}) : null;
+    var logo = ready('/cp/assets/gmws-logo-white.png');
+    Promise.all([font, logo]).then(show);
+    Promise.all([logo, ready('/cp/assets/halftone-diamond.svg')]).then(settle);
+  });
+})(document.documentElement);
+</script>
 <style>
   html { background: #0f161f; }
+  /* The old page clears first, then this one comes up on the same ink */
+  ::view-transition { background: #0f161f; }
+  ::view-transition-old(root) { animation-duration: .28s; }
+  ::view-transition-new(root) { animation-duration: .6s; animation-delay: .18s; animation-fill-mode: both; }
+  .bar, main, .foot { transition: opacity .7s var(--soft); }
+  .wait .bar, .wait main, .wait .foot { opacity: 0; }
+  .crossfade .bar, .crossfade main, .crossfade .foot { transition: none; }
+  .mark img { transition: opacity .5s var(--soft); }
+  .field { transition: opacity 1.4s var(--soft); }
+  .late .mark img, .late .field { opacity: 0; }
   body { min-height: 100vh; min-height: 100svh; display: grid; grid-template-rows: auto 1fr auto; color: #efe7da; background: radial-gradient(120% 90% at 50% 38%, #18222e 0%, #0f161f 48%, #090e14 100%) fixed #0f161f; overflow-x: hidden; }
   .field { position: fixed; pointer-events: none; width: min(132vh, 1150px); aspect-ratio: 1; right: -24vh; top: 50%; transform: translateY(-50%); background: url("/cp/assets/halftone-diamond.svg") center / contain no-repeat; opacity: .07; }
   .bar, main, .foot { position: relative; }
