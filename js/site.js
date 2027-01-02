@@ -319,6 +319,32 @@
     if (narrow.addEventListener) narrow.addEventListener('change', onLayout);
   })();
 
+  // ---------- Hero photo: fades in if it is still on its way when the page appears ----------
+  (function () {
+    var photo = document.getElementById('hero-bg');
+    if (!photo || reduce || photo.complete || !photo.decode || document.documentElement.classList.contains('intro')) return;
+    photo.style.opacity = '0';
+    function show() { photo.style.transition = 'opacity .9s var(--soft)'; photo.style.opacity = ''; }
+    photo.decode().then(show, show);
+  })();
+
+  // ---------- Client portal: fetched a moment before it is needed ----------
+  (function () {
+    var done = false;
+    function warm() {
+      if (done) return;
+      done = true;
+      ['/cp/assets/gmws-logo-white.png', '/cp/assets/halftone-diamond.svg'].forEach(function (src) { new Image().src = src; });
+      var link = document.createElement('link');
+      link.rel = 'prefetch';
+      link.href = '/cp/';
+      document.head.appendChild(link);
+    }
+    all('a[href="/cp/"]').concat(all('#nav-menu-btn')).forEach(function (el) {
+      ['pointerenter', 'pointerdown', 'focus'].forEach(function (e) { el.addEventListener(e, warm); });
+    });
+  })();
+
   // ---------- Sections ease in the first time they are reached ----------
   (function () {
     if (reduce || !('IntersectionObserver' in window)) return;
