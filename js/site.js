@@ -95,7 +95,9 @@
     function set(item, open) {
       item.classList.toggle('is-open', open);
       item.querySelector('button').setAttribute('aria-expanded', open ? 'true' : 'false');
+      item.querySelector('.fold').inert = !open;
     }
+    items.forEach(function (item) { set(item, item.classList.contains('is-open')); });
     function only(item) { items.forEach(function (other) { set(other, other === item); }); }
     items.forEach(function (item) {
       item.querySelector('button').addEventListener('click', function () {
@@ -116,7 +118,7 @@
     var root = document.documentElement, section = container.closest('section'), running = null;
     var folds = items.map(function (item) { return item.querySelector('.fold'); });
     var smooth = 'cubic-bezier(.35, 0, .1, 1)';
-    if (!container.animate || !section) return function (item, change) { change(); };
+    if (!container.animate || !section || !('inert' in container)) return function (item, change) { change(); };
     container.classList.add('glides');
 
     // The rows, and every block beside or around the list, up to the whole page
@@ -224,7 +226,7 @@
     var stack = document.getElementById('services-image');
     var caption = document.getElementById('services-image-desc');
     if (!container || !stack) return;
-    var current = null, captionTimer;
+    var current = null, captionTimer, captionGoal = caption.textContent;
 
     function largePhoto(item) {
       if (item.photo) return item.photo;
@@ -253,7 +255,8 @@
         }, reduce ? 0 : 900);
       });
       var text = item.querySelector('.service-desc p').textContent;
-      if (caption.textContent === text) return;
+      if (captionGoal === text) return;
+      captionGoal = text;
       clearTimeout(captionTimer);
       caption.classList.add('is-changing');
       captionTimer = setTimeout(function () {
