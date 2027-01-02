@@ -13,6 +13,9 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif&display=swap" rel="stylesheet">
 <style>
+/* Soft crossfade to and from the client portal */
+@view-transition { navigation: auto; }
+@media (prefers-reduced-motion: reduce) { @view-transition { navigation: none; } }
 /*
 VOICE: quiet, exact, private-office; few hues, fine detail, air.
 IDEA: the GMWS halftone diamond is the seed; its dots break loose and rebuild as a four-dimensional cube.
