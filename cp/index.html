@@ -11,7 +11,27 @@
 <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
+<link rel="preload" as="image" href="assets/gmws-logo-white.png" fetchpriority="high">
+<script>
+/* Arrive in one piece: hold the content until the lettering and the logo are ready, then ease it in.
+   Coming from the website, the browser crossfades instead. Nothing ever waits longer than 0.9 seconds. */
+(function (d) {
+  d.classList.add("wait", "late");
+  function show() { d.classList.remove("wait"); }
+  function settle() { d.classList.remove("late"); }
+  setTimeout(show, 900);
+  setTimeout(settle, 2500);
+  addEventListener("pagereveal", function (e) { if (e.viewTransition) { d.classList.add("crossfade"); show(); } });
+  addEventListener("DOMContentLoaded", function () {
+    function ready(src) { var i = new Image(); i.src = src; return i.decode ? i.decode().catch(function () {}) : null; }
+    var font = document.fonts && document.fonts.load ? document.fonts.load('19px "Instrument Serif"').catch(function () {}) : null;
+    var logo = ready("assets/gmws-logo-white.png");
+    Promise.all([font, logo]).then(show);
+    Promise.all([logo, ready("assets/halftone-diamond.svg")]).then(settle);
+  });
+})(document.documentElement);
+</script>
 <style>
   :root {
     --ink: #0F161F;
@@ -23,12 +43,25 @@
     --steel: #5B6573;
   }
   * { box-sizing: border-box; margin: 0; padding: 0; }
-  html, body { height: 100%; }
+  html { min-height: 100%; }
+
+  /* Soft crossfade to and from the website; the logo glides over from the menu */
+  @view-transition { navigation: auto; }
+  ::view-transition { background: #0F161F; }
+  ::view-transition-old(root) { animation-duration: .24s; }
+  ::view-transition-new(root) { animation-duration: .5s; animation-delay: .16s; animation-fill-mode: both; }
+  ::view-transition-group(gmws-logo) { animation-duration: .6s; animation-timing-function: cubic-bezier(.35, 0, .1, 1); }
+  main, footer { transition: opacity .7s cubic-bezier(.45, .05, .2, 1); }
+  .wait main, .wait footer { opacity: 0; }
+  .crossfade main, .crossfade footer { transition: none; }
+  .late .logo { opacity: 0; }
+  .late .field { animation-play-state: paused; }
+
   body {
     min-height: 100vh;
     min-height: 100dvh;
     background:
-      radial-gradient(120% 90% at 50% 38%, var(--ink-lift) 0%, var(--ink) 48%, var(--ink-deep) 100%);
+      radial-gradient(120% 90% at 50% 38%, var(--ink-lift) 0%, var(--ink) 48%, var(--ink-deep) 100%) var(--ink);
     color: var(--white);
     font-family: "Instrument Serif", Georgia, "Times New Roman", serif;
     -webkit-font-smoothing: antialiased;
@@ -36,7 +69,7 @@
     grid-template-rows: 1fr auto;
     justify-items: center;
     padding: max(48px, env(safe-area-inset-top)) 24px max(28px, env(safe-area-inset-bottom));
-    overflow: hidden;
+    overflow-x: hidden;
     position: relative;
   }
 
@@ -72,7 +105,7 @@
     align-items: center;
   }
   /* Own, permanent layer so the logo isn't re-rasterized when buttons animate */
-  .logo { width: min(232px, 62vw); height: auto; display: block; margin-bottom: 48px; transform: translateZ(0); backface-visibility: hidden; }
+  .logo { width: min(232px, 62vw); height: auto; display: block; margin-bottom: 48px; transform: translateZ(0); backface-visibility: hidden; transition: opacity .5s ease; view-transition-name: gmws-logo; }
 
   .logo-link { display: block; }
 
@@ -125,6 +158,8 @@
   }
   @media (prefers-reduced-motion: reduce) {
     .field { animation: none; }
+    main, footer, .logo { transition: none; }
+    @view-transition { navigation: none; }
     .btn, .btn svg { transition: none; }
   }
 </style>
