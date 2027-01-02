@@ -37,6 +37,9 @@
   /* ===================================================================== */
 </script>
 <style>
+/* Soft crossfade to and from the client portal */
+@view-transition { navigation: auto; }
+@media (prefers-reduced-motion: reduce) { @view-transition { navigation: none; } }
   :root {
     --ink: #0F161F;
     --ink-deep: #090E14;
