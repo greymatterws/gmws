@@ -88,11 +88,10 @@
   })();
 
   // ---------- Folding lists (FAQ, "different in many ways", services) ----------
-  // oneAtATime() says whether opening a row closes the others. Where that would pull the tapped row away
-  // from the finger (services on phones), glide() moves the rows and holds the tapped title still.
-  function setupFolds(container, itemSel, oneAtATime, keepOneOpen, onOpen, glide) {
+  // oneAtATime() says whether opening a row closes the others. Every row moves through glide(), below.
+  function setupFolds(container, itemSel, oneAtATime, keepOneOpen, onOpen) {
     if (!container) return;
-    var items = all(itemSel, container);
+    var items = all(itemSel, container), glide = makeGlide(items);
     function set(item, open) {
       item.classList.toggle('is-open', open);
       item.querySelector('button').setAttribute('aria-expanded', open ? 'true' : 'false');
@@ -102,90 +101,103 @@
       item.querySelector('button').addEventListener('click', function () {
         var open = item.classList.contains('is-open');
         if (open && keepOneOpen()) return;
-        function change() { if (!open && oneAtATime()) only(item); else set(item, !open); }
-        if (glide && glide.wanted()) glide.run(items, item.querySelector('button'), change); else change();
+        glide(item, function () { if (!open && oneAtATime()) only(item); else set(item, !open); });
         if (!open && onOpen) onOpen(item);
       });
     });
     return { items: items, only: only };
   }
 
-  // Closes one panel and opens another in a single motion. Heights are set by hand, frame by frame, and the
-  // page is scrolled by exactly what closed above the tapped title in that same frame, so the title stays put.
-  function makeGlide(wanted) {
+  // Opens and closes panels in a single motion that starts and ends softly and takes longer for longer panels.
+  // On phones, whatever closes above the tapped title is scrolled away in the same frame, so the title stays
+  // under the finger. On wide screens the page itself never scrolls.
+  function makeGlide(items) {
     var root = document.documentElement, job = null, frame = 0;
+    var folds = items.map(function (item) { return item.querySelector('.fold'); });
+    var grain = Math.max(1, window.devicePixelRatio || 1);
     function style(fold, height) {
       fold.style.gridTemplateRows = '1fr';
       fold.style.height = height + 'px';
     }
-    function hold() {
-      var drift = job.anchor.getBoundingClientRect().top - job.top;
+    function hold(closed) {
+      if (!job.pin) return;
+      // Once the visitor scrolls, only make up for what closed in this frame and leave the rest to them
+      var drift = job.loose ? -closed : job.anchor.getBoundingClientRect().top - job.top;
       if (Math.abs(drift) >= 1) window.scrollTo(0, Math.round(window.pageYOffset + drift));
     }
     function place(e) {
-      job.parts.forEach(function (p) { style(p.fold, Math.round(p.from + (p.to - p.from) * e)); });
-      hold();
+      var closed = 0;
+      job.parts.forEach(function (p) {
+        var h = p.from + (p.to - p.from) * e;
+        h = p.above ? Math.round(h) : Math.round(h * grain) / grain;
+        if (p.above) closed += p.now - h;
+        p.now = h;
+        style(p.fold, h);
+      });
+      hold(closed);
     }
     function finish() {
       if (!job) return;
       cancelAnimationFrame(frame);
+      place(1);
       job.parts.forEach(function (p) {
         p.fold.style.transition = 'none';
         p.fold.style.height = p.fold.style.gridTemplateRows = '';
         p.fold.offsetHeight;
         p.fold.style.transition = '';
       });
-      hold();
+      hold(0);
       root.style.scrollBehavior = '';
       job = null;
     }
-    function step(now) {
+    function step(time) {
       if (!job) return;
-      if (!job.start) job.start = now;
-      var t = Math.min(1, (now - job.start) / 560);
-      // ease in and out, a little quicker at the start
-      place(t < .4 ? 3.125 * t * t : 1 - Math.pow((1 - t) / .6, 3) * .5);
-      if (t < 1) frame = requestAnimationFrame(step); else finish();
+      if (!job.start) job.start = time;
+      var t = Math.min(1, (time - job.start) / job.length);
+      if (t === 1) { finish(); return; }
+      var u = 1 - Math.pow(1 - t, 1.5);
+      place(u * u * (3 - 2 * u));
+      frame = requestAnimationFrame(step);
     }
-    function run(items, anchor, change) {
+    window.addEventListener('wheel', function () { if (job) job.loose = true; }, { passive: true });
+    window.addEventListener('touchmove', function () { if (job && job.pin) finish(); }, { passive: true });
+    window.addEventListener('orientationchange', finish);
+    if (narrow.addEventListener) narrow.addEventListener('change', finish);
+
+    return function (item, change) {
       cancelAnimationFrame(frame);
-      var top = anchor.getBoundingClientRect().top;
-      var folds = items.map(function (item) { return item.querySelector('.fold'); });
-      var from = folds.map(function (fold) { return fold.offsetHeight; });
-      // Hand the heights over from the style sheet, starting from wherever each panel is right now
-      folds.forEach(function (fold, i) {
-        fold.style.transition = 'opacity .4s var(--soft), visibility 0s linear ' + (items[i].classList.contains('is-open') ? '.5s' : '0s');
-      });
+      var anchor = item.querySelector('button'), top = anchor.getBoundingClientRect().top, at = items.indexOf(item);
+      // Start from wherever each panel is right now, even halfway through the last motion
+      var from = folds.map(function (fold) { return fold.getBoundingClientRect().height; });
       change();
-      var parts = [];
+      var parts = [], far = 0, pin = false;
       folds.forEach(function (fold, i) {
-        var open = items[i].classList.contains('is-open'), to = 0;
+        var open = items[i].classList.contains('is-open'), to = 0, above = narrow.matches && i < at;
+        fold.style.transition = open ? 'opacity .5s var(--soft) .06s, visibility 0s' : 'opacity .32s var(--soft), visibility 0s linear .5s';
         if (open) {
           fold.style.gridTemplateRows = '1fr';
           fold.style.height = 'auto';
-          to = fold.offsetHeight;
+          to = fold.getBoundingClientRect().height;
         }
-        if (from[i] === to) { fold.style.height = fold.style.gridTemplateRows = ''; fold.style.transition = ''; return; }
+        if (Math.abs(from[i] - to) < .5) { fold.style.height = fold.style.gridTemplateRows = fold.style.transition = ''; return; }
         style(fold, from[i]);
-        parts.push({ fold: fold, from: from[i], to: to });
+        parts.push({ fold: fold, from: from[i], to: to, now: from[i], above: above });
+        far = Math.max(far, Math.abs(from[i] - to));
+        pin = pin || above;
       });
       root.style.scrollBehavior = 'auto';
-      job = { anchor: anchor, top: top, parts: parts, start: 0 };
+      job = { anchor: anchor, top: top, parts: parts, pin: pin, loose: false, start: 0, length: Math.max(480, Math.min(860, 460 + far * .6)) };
       if (reduce) { finish(); return; }
-      hold();
+      hold(0);
       frame = requestAnimationFrame(step);
-    }
-    // If the visitor starts to scroll or turns the phone, get out of the way at once
-    ['touchmove', 'wheel'].forEach(function (e) { window.addEventListener(e, finish, { passive: true }); });
-    window.addEventListener('orientationchange', finish);
-    return { wanted: wanted, run: run, finish: finish };
+    };
   }
 
   function never() { return false; }
   function always() { return true; }
   function wide() { return !narrow.matches; }
   setupFolds(document.getElementById('faq-list'), '.faq-item', never, never);
-  setupFolds(document.getElementById('possible-accordion'), '.accordion-item', wide, never);
+  setupFolds(document.getElementById('possible-accordion'), '.accordion-item', always, never);
 
   // ---------- Services: each photo is downloaded only when it is needed ----------
   (function () {
@@ -242,8 +254,7 @@
       if (narrow.matches) showInline(item); else showLarge(item);
     }
 
-    var glide = makeGlide(function () { return narrow.matches; });
-    var folds = setupFolds(container, '.service-item', always, wide, show, glide);
+    var folds = setupFolds(container, '.service-item', always, wide, show);
     var items = folds.items;
     var first = items.filter(function (i) { return i.classList.contains('is-open'); })[0] || items[0];
 
@@ -269,7 +280,6 @@
 
     // Rotating a tablet or resizing the window can switch between the two layouts.
     var onLayout = function () {
-      glide.finish();
       var open = items.filter(function (i) { return i.classList.contains('is-open'); });
       if (narrow.matches) { open.forEach(showInline); return; }
       var keep = open.indexOf(current) > -1 ? current : (open[0] || first);
