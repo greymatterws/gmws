@@ -232,8 +232,38 @@
     var closeBtn = document.getElementById('nav-drawer-close');
     if (!btn || !drawer || !overlay) return;
 
+    // Where the two lines of the logo have to lie to cover the one-line name in the top bar
+    var lines = all('.nav-drawer-line', drawer), name = document.querySelector('.nav-logo'), closedAt = -1e4;
+    function textBox(node, from, to) {
+      var r = document.createRange();
+      r.setStart(node, from); r.setEnd(node, to);
+      return r.getBoundingClientRect();
+    }
+    function measure() {
+      var bar = name && name.firstChild, at = 0;
+      if (!bar) return;
+      lines.forEach(function (line) {
+        var words = line.firstChild, from = bar.data.indexOf(words.data, at);
+        if (from < 0) return;
+        at = from + words.data.length;
+        line.style.transition = 'none';
+        line.style.transform = line.style.translate = 'none';
+        var box = line.getBoundingClientRect(), own = textBox(words, 0, words.data.length), goal = textBox(bar, from, at);
+        var sx = goal.width / own.width, sy = parseFloat(getComputedStyle(name).fontSize) / parseFloat(getComputedStyle(line).fontSize);
+        line.style.setProperty('--sx', sx.toFixed(4));
+        line.style.setProperty('--sy', sy.toFixed(4));
+        line.style.setProperty('--x', (goal.left - box.left - (own.left - box.left) * sx).toFixed(2) + 'px');
+        line.style.setProperty('--y', (goal.top + goal.height / 2 - box.top - (own.top + own.height / 2 - box.top) * sy).toFixed(2) + 'px');
+        line.style.transform = line.style.translate = '';
+        line.getBoundingClientRect();
+        line.style.transition = '';
+      });
+      drawer.getBoundingClientRect();
+    }
+
     function isOpen() { return btn.getAttribute('aria-expanded') === 'true'; }
     function open() {
+      if (Date.now() - closedAt > 800) { drawer.scrollTop = 0; measure(); }
       drawer.classList.add('is-open');
       overlay.classList.add('is-open');
       btn.setAttribute('aria-expanded', 'true');
@@ -242,6 +272,8 @@
     }
     function close() {
       if (!isOpen()) return;
+      closedAt = Date.now();
+      drawer.scrollTop = 0;
       drawer.classList.remove('is-open');
       overlay.classList.remove('is-open');
       btn.setAttribute('aria-expanded', 'false');
@@ -249,9 +281,13 @@
       btn.focus({ preventScroll: true });
     }
 
+    // The focus ring is for the keyboard only, not for taps
+    document.addEventListener('pointerdown', function () { document.documentElement.classList.add('by-tap'); }, { passive: true });
+    document.addEventListener('keydown', function () { document.documentElement.classList.remove('by-tap'); });
     btn.addEventListener('click', function () { if (isOpen()) close(); else open(); });
     if (closeBtn) closeBtn.addEventListener('click', close);
     overlay.addEventListener('click', close);
+    window.addEventListener('resize', function () { if (isOpen()) measure(); });
     document.addEventListener('keydown', function (e) {
       if (!isOpen()) return;
       if (e.key === 'Escape') { close(); return; }
