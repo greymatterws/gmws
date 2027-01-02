@@ -331,21 +331,25 @@
     photo.decode().then(show, show);
   })();
 
-  // ---------- Client portal: fetched a moment before it is needed ----------
+  // ---------- Client portal and questionnaire: fetched a moment before they are needed ----------
   (function () {
-    var done = false;
-    function warm() {
-      if (done) return;
-      done = true;
+    var done = {};
+    function warm(page) {
+      if (done[page]) return;
+      done[page] = true;
       ['/cp/assets/gmws-logo-white.png', '/cp/assets/halftone-diamond.svg'].forEach(function (src) { new Image().src = src; });
       var link = document.createElement('link');
       link.rel = 'prefetch';
-      link.href = '/cp/';
+      link.href = page;
       document.head.appendChild(link);
     }
-    all('a[href="/cp/"]').concat(all('#nav-menu-btn')).forEach(function (el) {
-      ['pointerenter', 'pointerdown', 'focus'].forEach(function (e) { el.addEventListener(e, warm); });
-    });
+    function watch(els, page) {
+      els.forEach(function (el) {
+        ['pointerenter', 'pointerdown', 'focus'].forEach(function (e) { el.addEventListener(e, function () { warm(page); }); });
+      });
+    }
+    watch(all('a[href="/cp/"]').concat(all('#nav-menu-btn')), '/cp/');
+    watch(all('a[href="/start"]'), '/start');
   })();
 
   // ---------- Sections ease in the first time they are reached ----------
