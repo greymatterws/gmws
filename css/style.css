@@ -227,7 +227,7 @@ a:focus-visible, button:focus-visible { outline: 2px solid currentColor; outline
   height: 2.93em;
   margin-bottom: 46px;
   font-family: var(--serif);
-  font-size: 28px;
+  font-size: 26px;
   color: #fff;
 }
 .nav-drawer-mark { position: absolute; left: 0; top: 0; width: 2.95em; height: 2.95em; background: url("/images/long-logo-transp.png") -.529em -1.627em / 11.76em auto no-repeat; }
@@ -315,7 +315,7 @@ a:focus-visible, button:focus-visible { outline: 2px solid currentColor; outline
 }
 @media (max-height: 640px) {
   .nav-drawer-body { padding: 60px 40px 24px; }
-  .nav-drawer-logo { font-size: 23px; margin-bottom: 26px; }
+  .nav-drawer-logo { font-size: 21.5px; margin-bottom: 26px; }
   .nav-drawer-links a { padding: 11px 0; font-size: 27px; }
   .nav-drawer-cta { margin-top: 24px; }
 }
@@ -667,7 +667,7 @@ a:focus-visible, button:focus-visible { outline: 2px solid currentColor; outline
 @media (max-width: 350px) {
   .nav { padding-left: 20px; padding-right: 20px; }
   .nav-logo { font-size: 17px; }
-  .nav-drawer-logo { font-size: 23px; }
+  .nav-drawer-logo { font-size: 21.5px; }
   .nav-drawer-close { left: 7px; }
 }
 
