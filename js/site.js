@@ -88,10 +88,10 @@
   })();
 
   // ---------- Folding lists (FAQ, "different in many ways", services) ----------
-  // oneAtATime() says whether opening a row closes the others. Every row moves through glide(), below.
+  // oneAtATime() says whether opening a row closes the others. Every change goes through glide(), below.
   function setupFolds(container, itemSel, oneAtATime, keepOneOpen, onOpen) {
     if (!container) return;
-    var items = all(itemSel, container), glide = makeGlide(items);
+    var items = all(itemSel, container), glide = makeGlide(container, items);
     function set(item, open) {
       item.classList.toggle('is-open', open);
       item.querySelector('button').setAttribute('aria-expanded', open ? 'true' : 'false');
@@ -108,88 +108,107 @@
     return { items: items, only: only };
   }
 
-  // Opens and closes panels in a single motion that starts and ends softly and takes longer for longer panels.
-  // On phones, whatever closes above the tapped title is scrolled away in the same frame, so the title stays
-  // under the finger. On wide screens the page itself never scrolls.
-  function makeGlide(items) {
-    var root = document.documentElement, job = null, frame = 0;
+  // The page is laid out once, in its final state, and everything that changed place then slides from where it
+  // was to where it is using transforms only. The browser runs those off the main thread, so the motion stays
+  // smooth however busy the page is. On phones the page is also scrolled once, in that same step, by whatever
+  // closed above the tapped title, so the title stays under the finger.
+  function makeGlide(container, items) {
+    var root = document.documentElement, section = container.closest('section'), running = null;
     var folds = items.map(function (item) { return item.querySelector('.fold'); });
-    var grain = Math.max(1, window.devicePixelRatio || 1);
-    function style(fold, height) {
-      fold.style.gridTemplateRows = '1fr';
-      fold.style.height = height + 'px';
-    }
-    function hold(closed) {
-      if (!job.pin) return;
-      // Once the visitor scrolls, only make up for what closed in this frame and leave the rest to them
-      var drift = job.loose ? -closed : job.anchor.getBoundingClientRect().top - job.top;
-      if (Math.abs(drift) >= 1) window.scrollTo(0, Math.round(window.pageYOffset + drift));
-    }
-    function place(e) {
-      var closed = 0;
-      job.parts.forEach(function (p) {
-        var h = p.from + (p.to - p.from) * e;
-        h = p.above ? Math.round(h) : Math.round(h * grain) / grain;
-        if (p.above) closed += p.now - h;
-        p.now = h;
-        style(p.fold, h);
+    var smooth = 'cubic-bezier(.35, 0, .1, 1)';
+    if (!container.animate || !section) return function (item, change) { change(); };
+    container.classList.add('glides');
+
+    // The rows, and every block beside or around the list, up to the whole page
+    var blocks = items.slice(), before = null, after = null;
+    for (var el = container; el !== document.body; el = el.parentElement) {
+      all(':scope > *', el.parentElement).forEach(function (other) {
+        if (other === el || /^(SCRIPT|STYLE)$/.test(other.tagName) || getComputedStyle(other).position === 'fixed') return;
+        blocks.push(other);
+        if (el === section && other.tagName !== 'NAV' && other.offsetHeight) {
+          if (other.compareDocumentPosition(section) & 4) before = other; else if (!after) after = other;
+        }
       });
-      hold(closed);
     }
-    function finish() {
-      if (!job) return;
-      cancelAnimationFrame(frame);
-      place(1);
-      job.parts.forEach(function (p) {
-        p.fold.style.transition = 'none';
-        p.fold.style.height = p.fold.style.gridTemplateRows = '';
-        p.fold.offsetHeight;
-        p.fold.style.transition = '';
-      });
-      hold(0);
-      root.style.scrollBehavior = '';
-      job = null;
+    function tops() { return blocks.map(function (b) { return b.getBoundingClientRect().top; }); }
+    function shift(el) {
+      var m = getComputedStyle(el).transform.match(/matrix\((.+)\)/);
+      return m ? parseFloat(m[1].split(',')[5]) : 0;
     }
-    function step(time) {
-      if (!job) return;
-      if (!job.start) job.start = time;
-      var t = Math.min(1, (time - job.start) / job.length);
-      if (t === 1) { finish(); return; }
-      var u = 1 - Math.pow(1 - t, 1.5);
-      place(u * u * (3 - 2 * u));
-      frame = requestAnimationFrame(step);
+    function clear() {
+      if (!running) return;
+      var old = running;
+      running = null;
+      old.folds.forEach(function (fold) { fold.removeAttribute('style'); });
+      section.style.boxShadow = '';
+      old.moves.forEach(function (move) { move.cancel(); });
     }
-    window.addEventListener('wheel', function () { if (job) job.loose = true; }, { passive: true });
-    window.addEventListener('touchmove', function () { if (job && job.pin) finish(); }, { passive: true });
-    window.addEventListener('orientationchange', finish);
-    if (narrow.addEventListener) narrow.addEventListener('change', finish);
 
     return function (item, change) {
-      cancelAnimationFrame(frame);
-      var anchor = item.querySelector('button'), top = anchor.getBoundingClientRect().top, at = items.indexOf(item);
-      // Start from wherever each panel is right now, even halfway through the last motion
-      var from = folds.map(function (fold) { return fold.getBoundingClientRect().height; });
-      change();
-      var parts = [], far = 0, pin = false;
-      folds.forEach(function (fold, i) {
-        var open = items[i].classList.contains('is-open'), to = 0, above = narrow.matches && i < at;
-        fold.style.transition = open ? 'opacity .5s var(--soft) .06s, visibility 0s' : 'opacity .32s var(--soft), visibility 0s linear .5s';
-        if (open) {
-          fold.style.gridTemplateRows = '1fr';
-          fold.style.height = 'auto';
-          to = fold.getBoundingClientRect().height;
-        }
-        if (Math.abs(from[i] - to) < .5) { fold.style.height = fold.style.gridTemplateRows = fold.style.transition = ''; return; }
-        style(fold, from[i]);
-        parts.push({ fold: fold, from: from[i], to: to, now: from[i], above: above });
-        far = Math.max(far, Math.abs(from[i] - to));
-        pin = pin || above;
+      // Where everything is right now, even halfway through the last motion
+      var was = tops(), title = item.querySelector('button'), titleWas = title.getBoundingClientRect().top;
+      var seen = folds.map(function (fold, i) {
+        var inMotion = running && running.folds.indexOf(fold) > -1, open = items[i].classList.contains('is-open');
+        return {
+          height: inMotion ? Math.max(0, fold.offsetHeight + shift(fold)) : open ? fold.offsetHeight : 0,
+          opacity: inMotion ? +getComputedStyle(fold.firstElementChild).opacity : open ? 1 : 0
+        };
       });
-      root.style.scrollBehavior = 'auto';
-      job = { anchor: anchor, top: top, parts: parts, pin: pin, loose: false, start: 0, length: Math.max(480, Math.min(860, 460 + far * .6)) };
-      if (reduce) { finish(); return; }
-      hold(0);
-      frame = requestAnimationFrame(step);
+      clear();
+      // A panel that is closing stays visible, lifted out of the layout, until it is covered
+      var place = folds.map(function (fold) { return { top: fold.offsetTop, left: fold.offsetLeft, width: fold.offsetWidth }; });
+      change();
+      var ends = folds.map(function (fold, i) { return items[i].classList.contains('is-open') ? fold.offsetHeight : 0; });
+      if (reduce) return;
+      var lifted = [];
+      folds.forEach(function (fold, i) {
+        if (ends[i] || seen[i].height < 1) return;
+        fold.style.cssText = 'position:absolute;visibility:visible;opacity:1;grid-template-rows:1fr;top:' + place[i].top + 'px;left:' + place[i].left + 'px;width:' + place[i].width + 'px';
+        lifted.push(i);
+      });
+      if (narrow.matches) {
+        var drift = Math.round(title.getBoundingClientRect().top - titleWas);
+        if (drift) {
+          root.style.scrollBehavior = 'auto';
+          window.scrollTo(0, window.pageYOffset + drift);
+          root.style.scrollBehavior = '';
+        }
+      }
+
+      var now = tops(), view = window.innerHeight, far = 0, moves = [], moving = [];
+      var gaps = was.map(function (top, i) { return top - now[i]; });
+      folds.forEach(function (fold, i) { far = Math.max(far, Math.abs(ends[i] - seen[i].height)); });
+      var timing = { duration: Math.max(420, Math.min(620, 400 + far * .5)), easing: smooth, fill: 'both' };
+      function move(el, from, to) {
+        var m = el.animate([{ transform: 'translate3d(0,' + from + 'px,0)' }, { transform: 'translate3d(0,' + to + 'px,0)' }], timing);
+        moves.push(m);
+        return m;
+      }
+      blocks.forEach(function (block, i) {
+        if (Math.abs(gaps[i]) < .5) return;
+        var high = Math.min(was[i], now[i]), low = Math.max(was[i], now[i]) + block.offsetHeight;
+        if (low < -60 || high > view + 60) return;
+        move(block, gaps[i], 0);
+      });
+      // Each panel is a window whose lower edge travels with the next row while the words inside hold still
+      folds.forEach(function (fold, i) {
+        var full = ends[i] || (lifted.indexOf(i) > -1 ? fold.offsetHeight : 0), inner = fold.firstElementChild;
+        if (!full || Math.abs(ends[i] - seen[i].height) < .5) return;
+        fold.style.overflow = 'hidden';
+        moving.push(fold);
+        move(fold, seen[i].height - full, ends[i] - full);
+        move(inner, full - seen[i].height, full - ends[i]);
+        moves.push(inner.animate([{ opacity: seen[i].opacity }, { opacity: ends[i] ? 1 : 0 }], {
+          duration: timing.duration * (ends[i] ? .9 : .6), easing: 'ease-out', fill: 'both'
+        }));
+      });
+      if (!moves.length) return;
+      // Keep the section's own colour behind the blocks that are still travelling
+      var up = before ? Math.max(0, -gaps[blocks.indexOf(before)]) : 0, down = after ? Math.max(0, gaps[blocks.indexOf(after)]) : 0;
+      var colour = getComputedStyle(section).backgroundColor;
+      if (up || down) section.style.boxShadow = '0 ' + -Math.ceil(up) + 'px 0 ' + colour + ', 0 ' + Math.ceil(down) + 'px 0 ' + colour;
+      var mine = running = { moves: moves, folds: moving };
+      moves[0].onfinish = function () { if (running === mine) clear(); };
     };
   }
 
@@ -269,8 +288,19 @@
       ['pointerenter', 'pointerdown', 'focusin'].forEach(function (e) { item.addEventListener(e, warm); });
     });
 
-    // The first photo waits until the section is close.
-    function begin() { show(current || first); }
+    // The photos wait until the section is close. On phones the rest then load quietly one by one,
+    // so a photo is already there when its row opens.
+    function begin() {
+      show(current || first);
+      if (!narrow.matches) return;
+      items.reduce(function (queue, item) {
+        return queue.then(function () {
+          showInline(item);
+          var img = item.querySelector('.service-photo img');
+          return img.decode ? img.decode().catch(function () {}) : null;
+        });
+      }, Promise.resolve());
+    }
     if ('IntersectionObserver' in window) {
       var near = new IntersectionObserver(function (entries) {
         if (entries.some(function (e) { return e.isIntersecting; })) { near.disconnect(); begin(); }
