@@ -270,6 +270,8 @@ a:focus-visible, button:focus-visible { outline: 2px solid currentColor; outline
   .nav-drawer-links a:hover { color: #fff; }
   .nav-drawer-cta:hover { background: #efe7da; color: #0f161f; }
 }
+/* Leaving for the client portal, the logo glides into place there */
+.is-open .nav-drawer-logo { view-transition-name: gmws-logo; }
 /* The rest settles in, one after another, and clears quickly on the way out */
 .nav-drawer-mark, .nav-drawer-links a, .nav-drawer-cta {
   opacity: 0;
