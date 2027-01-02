@@ -23,6 +23,7 @@ img { max-width: 100%; display: block; }
 h1, h2 { font-family: var(--serif); font-weight: 400; line-height: 1.15; }
 a { color: inherit; text-decoration: none; }
 button { font: inherit; color: inherit; background: none; border: none; cursor: pointer; }
+a, button { -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
 a:focus-visible, button:focus-visible { outline: 2px solid currentColor; outline-offset: 4px; border-radius: 2px; }
 
 /* Folding panels (services, FAQ, "different in many ways") */
@@ -40,6 +41,10 @@ a:focus-visible, button:focus-visible { outline: 2px solid currentColor; outline
   visibility: visible;
   transition: grid-template-rows .5s var(--ease), opacity .45s var(--soft) .08s, visibility 0s;
 }
+
+/* Where site.js animates the rows it does all the moving itself, so the panels switch state at once */
+.glides > * { position: relative; }
+.glides > * > .fold, .glides > .is-open > .fold { transition: none; }
 
 /* Sections ease in as they are reached (class added by site.js, only below the fold) */
 .rise { opacity: 0; transform: translateY(22px); transition: opacity .9s var(--soft), transform 1.1s var(--ease); }
